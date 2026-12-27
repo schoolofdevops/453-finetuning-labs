@@ -6,13 +6,13 @@ from pathlib import Path
 from . import KitError
 
 
-def find_bundle(id_or_path, seed_dir):
+def find_bundle(id_or_path, seed_dir, extra=()):
     """A folder path is used as given; anything else is an ID under seed_dir, then under the validation folder
-    that sits next to it (shared/bundles/val)."""
+    that sits next to it (shared/bundles/val), then under each folder of `extra`."""
     as_path = Path(id_or_path)
     if as_path.is_dir():
         return as_path
-    for folder in (Path(seed_dir), Path(seed_dir).parent / "val"):
+    for folder in (Path(seed_dir), Path(seed_dir).parent / "val", *map(Path, extra)):
         by_id = folder / id_or_path
         if by_id.is_dir():
             return by_id

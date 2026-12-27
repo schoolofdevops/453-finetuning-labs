@@ -4,6 +4,7 @@ PyTorch and Transformers are imported only inside TorchBackend, so the laptop (w
 module and run `ft gpu estimate`. Every function that touches a GPU takes a `backend` object; tests pass a fake one.
 GB means 1e9 bytes everywhere.
 """
+import contextlib
 import json
 import re
 import sys
@@ -16,6 +17,10 @@ from . import KitError
 DEFAULT_BITS = {"bf16": 16, "nf4": 4}
 TOLERANCE_PERCENT = 15.0
 SUPPLIED_FILE = "m11/supplied/gpu-session.json"
+
+
+class OutOfMemory(Exception):
+    """The card ran out of memory during a training step. `ft train` turns it into a plain message and exit 1."""
 
 
 def estimate_gb(parts, precision, bits=None):
@@ -269,7 +274,10 @@ class TorchBackend:
         tok = handle.tokenizer
         text = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, **template_kwargs)
         inputs = tok(text, return_tensors="pt").to("cuda")
-        with torch.no_grad():
+        # A handle made by load_train carries the training compute type; answers are then given under the same autocast.
+        compute = getattr(handle, "compute_dtype", None)
+        context = torch.autocast("cuda", dtype=getattr(torch, compute)) if compute else contextlib.nullcontext()
+        with torch.no_grad(), context:
             out = handle.generate(**inputs, max_new_tokens=decoding["max_new_tokens"], do_sample=False)
         new = out[0][inputs["input_ids"].shape[1]:]
         return {"text": tok.decode(new, skip_special_tokens=True), "tokens_in": int(inputs["input_ids"].shape[1]),
@@ -292,3 +300,121 @@ class TorchBackend:
             if id(p) not in seen:
                 other += p.numel()
         return {"embedding": embedding, "quantised_linear": quantised, "other": other}
+
+    # --- module 12: training and adapters -------------------------------------------------------------------
+
+    def load_tokenizer(self, repo, revision):
+        try:
+            from transformers import AutoTokenizer
+        except ImportError:
+            raise KitError("the tokenizer needs the transformers package, which is not installed here. "
+                           "Run this in a GPU session (module 11 lab, part B)") from None
+        try:
+            return AutoTokenizer.from_pretrained(repo, revision=revision)
+        except OSError as exc:
+            raise KitError(f"the tokenizer could not be downloaded or read: {exc}") from None
+
+    def encode_record(self, tok, messages, template_kwargs):
+        """(prompt token ids, answer token ids). The prompt is the chat template up to the assistant's turn."""
+        prompt = tok.apply_chat_template(messages[:-1], tokenize=False, add_generation_prompt=True, **template_kwargs)
+        prompt_ids = tok(prompt, add_special_tokens=False)["input_ids"]
+        answer_ids = tok(messages[-1]["content"] + "<|im_end|>\n", add_special_tokens=False)["input_ids"]
+        return list(prompt_ids), list(answer_ids)
+
+    def decode(self, tok, ids):
+        return tok.decode(ids)
+
+    def load_train(self, repo, revision, load, compute_dtype):
+        """Load the base model for training or for answering with an adapter. `load` is nf4 or fp16."""
+        torch = self._torch()
+        from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+        dtype = getattr(torch, compute_dtype)
+        kwargs = {"revision": revision, "device_map": {"": 0}}
+        if load == "nf4":
+            kwargs["quantization_config"] = BitsAndBytesConfig(
+                load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=dtype)
+        else:
+            kwargs["dtype"] = dtype
+        try:
+            model = AutoModelForCausalLM.from_pretrained(repo, **kwargs)
+        except torch.cuda.OutOfMemoryError:
+            raise KitError("the GPU ran out of memory while loading; restart the session to free it") from None
+        except OSError as exc:
+            raise KitError(f"the model could not be downloaded or read: {exc}") from None
+        model.footprint_gb = model.get_memory_footprint() / 1e9
+        model.tokenizer = AutoTokenizer.from_pretrained(repo, revision=revision)
+        model.compute_dtype = compute_dtype
+        return model
+
+    def attach_adapter(self, handle, adapter, load, checkpointing):
+        """A LoRA adapter on the loaded model. Only the adapter's weights are trainable afterwards."""
+        from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+        if load == "nf4":
+            model = prepare_model_for_kbit_training(handle, use_gradient_checkpointing=checkpointing)
+        else:
+            for p in handle.parameters():
+                p.requires_grad = False
+            if checkpointing:
+                handle.gradient_checkpointing_enable()
+                handle.enable_input_require_grads()
+            model = handle
+        config = LoraConfig(r=adapter["r"], lora_alpha=adapter["alpha"], lora_dropout=adapter["dropout"], bias="none",
+                            task_type="CAUSAL_LM", target_modules=list(adapter["target_modules"]))
+        peft_model = get_peft_model(model, config)
+        for name in ("tokenizer", "compute_dtype", "footprint_gb"):
+            setattr(peft_model, name, getattr(handle, name))
+        return peft_model
+
+    def parameter_counts(self, handle):
+        trainable = sum(p.numel() for p in handle.parameters() if p.requires_grad)
+        return trainable, sum(p.numel() for p in handle.parameters())
+
+    def make_trainer(self, handle, learning_rate, seed):
+        return _Trainer(self._torch(), handle, learning_rate, seed)
+
+    def save_adapter(self, handle, folder):
+        handle.save_pretrained(str(folder))
+
+    def load_adapter(self, handle, folder):
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(handle, str(folder))
+        model.eval()
+        for name in ("tokenizer", "compute_dtype", "footprint_gb"):
+            setattr(model, name, getattr(handle, name))
+        return model
+
+    def generate_adapter_off(self, handle, messages, template_kwargs, decoding):
+        with handle.disable_adapter():
+            return self.generate(handle, messages, template_kwargs, decoding)
+
+
+class _Trainer:
+    """One optimiser, one gradient scaler, one training step at a time (batch of one record)."""
+
+    def __init__(self, torch, model, learning_rate, seed):
+        self.torch, self.model = torch, model
+        self.compute = getattr(torch, model.compute_dtype)
+        self.opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=learning_rate, weight_decay=0.0)
+        self.scaler = torch.amp.GradScaler("cuda")
+        self.oom = tuple(t for t in (getattr(torch, "OutOfMemoryError", None), getattr(torch.cuda, "OutOfMemoryError", None)) if t)
+        torch.manual_seed(seed)
+        model.train()
+
+    def permutation(self, n):
+        return self.torch.randperm(n).tolist()
+
+    def step(self, prompt_ids, answer_ids):
+        torch = self.torch
+        try:
+            ids = torch.tensor([prompt_ids + answer_ids], device="cuda")
+            labels = torch.tensor([[-100] * len(prompt_ids) + answer_ids], device="cuda")
+            with torch.autocast("cuda", dtype=self.compute):
+                loss = self.model(input_ids=ids, labels=labels).loss
+            self.scaler.scale(loss).backward()
+            self.scaler.step(self.opt)
+            self.scaler.update()
+            self.opt.zero_grad(set_to_none=True)
+            return loss.item()
+        except self.oom as exc:
+            self.opt.zero_grad(set_to_none=True)
+            raise OutOfMemory(str(exc).splitlines()[0] if str(exc) else "out of memory") from None

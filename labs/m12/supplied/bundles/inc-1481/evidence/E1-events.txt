@@ -1,0 +1,15 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+98s         Normal    Scheduled           pod/label-printer-544c9ccc69-9qwkq    Successfully assigned quayside/label-printer-544c9ccc69-9qwkq to ft-seed-control-plane
+98s         Normal    Scheduled           pod/tracking-api-7d87999659-d28nm     Successfully assigned quayside/tracking-api-7d87999659-d28nm to ft-seed-control-plane
+99s         Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+99s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-7d87999659 from 0 to 1
+99s         Normal    SuccessfulCreate    replicaset/tracking-api-7d87999659    Created pod: tracking-api-7d87999659-d28nm
+99s         Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-9qwkq
+98s         Normal    Started             pod/label-printer-544c9ccc69-9qwkq    Container started
+98s         Warning   Unhealthy           pod/label-printer-544c9ccc69-9qwkq    Readiness probe failed: Get "http://10.244.0.89:8080/healthz": dial tcp 10.244.0.89:8080: connect: connection refused
+98s         Normal    Pulled              pod/tracking-api-7d87999659-d28nm     Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+98s         Normal    Created             pod/tracking-api-7d87999659-d28nm     Container created
+98s         Normal    Started             pod/tracking-api-7d87999659-d28nm     Container started
+98s         Normal    Created             pod/label-printer-544c9ccc69-9qwkq    Container created
+98s         Normal    Pulled              pod/label-printer-544c9ccc69-9qwkq    Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+97s         Warning   Unhealthy           pod/tracking-api-7d87999659-d28nm     Readiness probe failed: Get "http://10.244.0.90:8080/healthz": dial tcp 10.244.0.90:8080: connect: connection refused

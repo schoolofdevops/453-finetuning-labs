@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "required": ["schema", "evidence", "runs", "seen", "unseen"],
+  "properties": {
+    "schema": {"const": "adapter-report/1"},
+    "evidence": {"enum": ["measured", "supplied"]},
+    "runs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["run_id", "load", "r", "trainable_parameters", "steps", "first_epoch_mean_loss", "last_epoch_mean_loss", "wall_s", "peak_memory_gb"],
+        "properties": {
+          "run_id": {"type": "string"},
+          "load": {"enum": ["nf4", "fp16"]},
+          "r": {"type": "integer"},
+          "trainable_parameters": {"type": ["integer", "null"]},
+          "steps": {"type": "integer"},
+          "first_epoch_mean_loss": {"type": ["number", "null"]},
+          "last_epoch_mean_loss": {"type": ["number", "null"]},
+          "wall_s": {"type": ["number", "null"]},
+          "peak_memory_gb": {"type": ["number", "null"]}
+        }
+      }
+    },
+    "seen": {"type": "object", "required": ["file", "n", "joint_accuracy", "word_for_word"],
+             "properties": {"file": {"type": "string"}, "n": {"type": "integer"}, "joint_accuracy": {"type": ["number", "null"]}, "word_for_word": {"type": "integer"}}},
+    "unseen": {"type": "object", "required": ["file", "n", "joint_accuracy", "word_for_word"],
+               "properties": {"file": {"type": "string"}, "n": {"type": "integer"}, "joint_accuracy": {"type": ["number", "null"]}, "word_for_word": {"type": "integer"}}},
+    "created": {"type": "string"}
+  }
+}

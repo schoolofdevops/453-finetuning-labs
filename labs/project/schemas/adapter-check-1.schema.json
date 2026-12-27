@@ -1,0 +1,156 @@
+{
+  "type": "object",
+  "required": [
+    "schema",
+    "evidence",
+    "bundle_id",
+    "adapter_sha256",
+    "device",
+    "base",
+    "adapter_on",
+    "adapter_off",
+    "off_equals_base",
+    "on_differs_from_base"
+  ],
+  "properties": {
+    "schema": {
+      "const": "adapter-check/1"
+    },
+    "evidence": {
+      "enum": [
+        "measured",
+        "supplied"
+      ]
+    },
+    "bundle_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "adapter_sha256": {
+      "type": "string",
+      "minLength": 64
+    },
+    "device": {
+      "type": "object",
+      "required": [
+        "class",
+        "name",
+        "memory_gb"
+      ],
+      "properties": {
+        "class": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "memory_gb": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "base": {
+      "type": "object",
+      "required": [
+        "text",
+        "verdict",
+        "cause_code",
+        "valid"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "verdict": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cause_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        }
+      }
+    },
+    "adapter_on": {
+      "type": "object",
+      "required": [
+        "text",
+        "verdict",
+        "cause_code",
+        "valid"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "verdict": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cause_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        }
+      }
+    },
+    "adapter_off": {
+      "type": "object",
+      "required": [
+        "text",
+        "verdict",
+        "cause_code",
+        "valid"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "verdict": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cause_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        }
+      }
+    },
+    "off_equals_base": {
+      "type": "boolean"
+    },
+    "on_differs_from_base": {
+      "type": "boolean"
+    },
+    "created": {
+      "type": "string"
+    }
+  }
+}

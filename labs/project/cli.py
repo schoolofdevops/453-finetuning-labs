@@ -18,6 +18,7 @@ from .core import criteria as criteria_mod, evaluate as evaluate_mod, records as
 from .core import predict as predict_mod, promptcheck as promptcheck_mod, report as report_mod
 from .core.schema import load_schema, validate
 from .core import retrieval as retrieval_mod, tools as tools_mod, gpu as gpu_mod
+from .core import train as train_mod
 from .core import dataset as dataset_mod, negatives as negatives_mod, sources as sources_mod, wording as wording_mod
 from .core.pins import cache_dir, labs_root
 
@@ -82,6 +83,7 @@ def build_parser():
     p.add_argument("--split", metavar="S", help="the split the incidents must belong to (train, val or test)")
     p.add_argument("--out", metavar="DIR", help="where to write the scores (default: work/scores beside work/predictions)")
     p.add_argument("--impl", metavar="FILE", help="a Python file whose score_record() replaces the kit's")
+    p.add_argument("--bundles", action="append", metavar="DIR", help="an extra folder of incident bundles, searched after the built-in ones (repeat for more)")
     p.add_argument("--json", action="store_true", help="print the scores as one JSON object")
 
     p = sub.add_parser("test", help="the sealed test set: record its checksum, or try to open it")
@@ -155,8 +157,11 @@ def build_parser():
     d.add_argument("--bundle", required=True, metavar="ID_OR_PATH")
 
     p = sub.add_parser("predict", help="run a system over a split and write a prediction file and its run manifest")
-    p.add_argument("--system", required=True, metavar="ID", help="B0 (plain prompt) or B1 (engineered prompt)")
-    p.add_argument("--split", required=True, metavar="S", help="the split to run (train or val; the test set is sealed)")
+    p.add_argument("--system", required=True, metavar="ID", help="B0 (plain prompt) or B1 (engineered prompt); F0 is the adapter trained in module 12")
+    p.add_argument("--split", metavar="S", help="the split to run (train or val; the test set is sealed)")
+    p.add_argument("--adapter", metavar="DIR", help="a trained adapter folder: the answers come from the GPU session, not the local server (system F0)")
+    p.add_argument("--records", metavar="FILE", help="run the incidents named by these records (the split is read from them) instead of a split")
+    p.add_argument("--bundles", action="append", metavar="DIR", help="an extra folder of incident bundles, searched after the built-in ones (repeat for more)")
     p.add_argument("--out", default="work", metavar="DIR", help="the work folder: predictions/ and runs/ are written under it (default: work)")
     p.add_argument("--prompt-file", metavar="FILE", help="use this system prompt instead of the system's own")
     p.add_argument("--bundle", action="append", metavar="ID", help="run only this incident (repeat for more)")
@@ -205,6 +210,25 @@ def build_parser():
     q = rsub.add_parser("decision", help="check a written go or no-go decision against the score files")
     q.add_argument("decision", metavar="decision.json")
     q.add_argument("scores", nargs="+", metavar="SCORES.json")
+
+    p = sub.add_parser("train", help="train a LoRA adapter from a config; --plan, --dry-run and --show-labels look first; `report` reads the results")
+    p.add_argument("--config", metavar="FILE", help="a train-config/1 file")
+    p.add_argument("--plan", action="store_true", help="print the config in words and the adapter's weight count (no GPU needed)")
+    p.add_argument("--impl", metavar="FILE", help="with --plan: a Python file whose trainable_weights(layers, r) replaces the kit's")
+    p.add_argument("--rank", type=int, metavar="N", help="with --plan: count at this rank instead of the config's")
+    p.add_argument("--dry-run", action="store_true", help="load the model and attach the adapter, print the real counts, train nothing (needs a GPU)")
+    p.add_argument("--show-labels", metavar="RECORD_ID", help="print which tokens of one record count towards the loss (tokenizer only)")
+    trsub = p.add_subparsers(dest="train_command", metavar="ACTION")
+    t = trsub.add_parser("report", help="seen beside unseen incidents, the training runs, from the work folder")
+    t.add_argument("--work", required=True, metavar="DIR")
+
+    p = sub.add_parser("adapter", help="check a trained adapter")
+    asub = p.add_subparsers(dest="adapter_command", metavar="ACTION")
+    a = asub.add_parser("check", help="answer one incident with the base model, with the adapter on and with it switched off")
+    a.add_argument("--adapter", required=True, metavar="DIR")
+    a.add_argument("--bundle", required=True, metavar="ID")
+    a.add_argument("--bundles", action="append", metavar="DIR", help="an extra folder of incident bundles")
+    a.add_argument("--out", required=True, metavar="WORK", help="the work folder; the result is written to <WORK>/report/adapter-check.json")
 
     p = sub.add_parser("gpu", help="GPU session: estimate, check, load the model, ask once, compare the estimate with the measurement")
     gsub = p.add_subparsers(dest="gpu_command", metavar="ACTION")
@@ -474,7 +498,7 @@ def cmd_bundle(args):
 
 def cmd_eval(args):
     doc = evaluate_mod.run(args.pred, task_dir=TASK_DIR, seed_dir=labs_root() / "shared" / "bundles" / "seed",
-                           split=args.split, out_dir=args.out, impl=args.impl)
+                           split=args.split, out_dir=args.out, impl=args.impl, extra_dirs=args.bundles or ())
     written = doc.pop("_written")
     if args.json:
         print(json.dumps(doc, indent=2))
@@ -1039,6 +1063,15 @@ def cmd_predict(args):
     if args.system not in systems:
         raise KitError(f"unknown system {args.system!r}; available: {', '.join(sorted(systems))}")
     spec = systems[args.system]
+    if spec.get("adapter") and not args.adapter:
+        raise KitError(f"system {args.system} answers with a trained adapter: add --adapter DIR")
+    if args.adapter and not spec.get("adapter"):
+        raise KitError(f"system {args.system} has no adapter; --adapter is only for: "
+                       + ", ".join(sorted(k for k, v in systems.items() if v.get("adapter"))))
+    backend = None
+    if args.adapter:
+        backend = gpu_mod.get_backend()
+        _need_cuda(backend, "answering with an adapter")
     pins = pins_mod.load_pins()
     if args.prompt_file:
         prompt_path = Path(args.prompt_file)
@@ -1051,19 +1084,37 @@ def cmd_predict(args):
     system_text = prompt_path.read_text(encoding="utf-8").strip()
 
     seed, val = _bundle_roots()
-    if args.bundle:
-        folders = [bundle_mod.find_bundle(b, seed) for b in args.bundle]
+    extra = args.bundles or []
+    split = args.split
+    if args.records:
+        rows = train_mod.read_records(args.records)
+        splits = {r.get("split") for r in rows}
+        if len(splits) != 1:
+            raise KitError(f"{args.records} holds records of more than one split ({', '.join(sorted(map(str, splits)))}); run one split at a time")
+        found_split = splits.pop()
+        if args.split and args.split != found_split:
+            raise KitError(f"{args.records} holds {found_split} records, not {args.split}")
+        split = found_split
+        if split == "test":
+            raise KitError("the test set is sealed: nothing runs on it before module 15")
+        ids = list(dict.fromkeys(r["record_id"].split(".")[0] for r in rows))
+    elif args.bundle:
+        ids = args.bundle
+    elif not split:
+        raise KitError("say which incidents to run: --split S, or --records FILE")
+    if args.records or args.bundle:
+        folders = [bundle_mod.find_bundle(b, seed, extra) for b in ids]
     else:
-        folders = sorted((f.parent for root in (seed, val) for f in root.glob("*/bundle.json")
-                          if json.loads(f.read_text(encoding="utf-8")).get("split") == args.split), key=lambda f: f.name)
+        folders = sorted((f.parent for root in (seed, val, *map(Path, extra)) for f in root.glob("*/bundle.json")
+                          if json.loads(f.read_text(encoding="utf-8")).get("split") == split), key=lambda f: f.name)
     for folder in folders:
         found = json.loads((folder / "bundle.json").read_text(encoding="utf-8")).get("split")
-        if found != args.split:
-            raise KitError(f"{folder.name} is in the {found} split, not {args.split}")
+        if found != split:
+            raise KitError(f"{folder.name} is in the {found} split, not {split}")
     if args.limit is not None:
         folders = folders[:args.limit]
     if not folders:
-        raise KitError(f"no incident of the {args.split} split was found under {seed.parent}")
+        raise KitError(f"no incident of the {split} split was found under {seed.parent}")
 
     schema, rules = contract_mod.load_schema(TASK_DIR.name), contract_mod.load_rules(TASK_DIR.name)
     validate = lambda answer, ids: contract_mod.validate_answer(answer, ids, schema=schema, rules=rules)
@@ -1071,6 +1122,14 @@ def cmd_predict(args):
     base_url = server_url(pins)
     ask = lambda messages: client.ask(messages, base_url=base_url, max_tokens=decoding["max_new_tokens"],
                                       temperature=decoding["temperature"], seed=decoding["seed"])
+    adapter_sha = None
+    if backend:
+        adapter_sha = train_mod.adapter_sha256(args.adapter)
+        pin = pins["models"]["base"]
+        handle = backend.load_train(pin["repo"], pin["revision"], "nf4", train_mod._compute_dtype(pins))
+        handle = backend.load_adapter(handle, args.adapter)
+        backend.reset_peak()
+        ask = lambda messages: backend.generate(handle, messages, pin.get("template_kwargs", {}), pins["decoding"])["text"]
     moment = datetime.now(timezone.utc)
     run_id = predict_mod.new_run_id(moment)
     started = time.monotonic()
@@ -1088,32 +1147,42 @@ def cmd_predict(args):
         print(file=sys.stderr)
     wall = time.monotonic() - started
     model = pins["models"]["base"]
+    if backend:
+        model_info = {"key": "base", "repo": model["repo"], "revision": model["revision"], "adapter_sha256": adapter_sha,
+                      "precision": "nf4", "runtime": f"transformers {backend.versions().get('transformers')}"}
+        template_info = {"source": "tokenizer", "sha256": None}
+        device_info = backend.device()
+    else:
+        model_info = {"key": "base", "repo": model["repo"], "revision": model["revision"], "adapter_sha256": None,
+                      "precision": model["gguf"]["precision"], "runtime": f"llama.cpp {pins['tools']['llama.cpp']['version']}"}
+        template_info = {"source": "model file", "sha256": model["gguf"]["sha256"]}
+        device_info = {"class": "apple-silicon-gpu" if (platform.system(), platform.machine()) == ("Darwin", "arm64") else "cpu",
+                       "name": platform.platform(), "memory_gb": None}
     manifest = predict_mod.manifest(
         run_id=run_id, module=args.module, system=args.system,
-        model={"key": "base", "repo": model["repo"], "revision": model["revision"], "adapter_sha256": None,
-               "precision": model["gguf"]["precision"], "runtime": f"llama.cpp {pins['tools']['llama.cpp']['version']}"},
-        split=args.split, record_ids=[l["record_id"] for l in lines],
+        model=model_info,
+        split=split, record_ids=[l["record_id"] for l in lines],
         prompt={"id": prompt_id, "file": str(args.prompt_file or prompt_path.relative_to(TASK_DIR.parent.parent)),
                 "sha256": predict_mod.sha256_text(system_text)},
-        decoding=decoding, limits=pins["limits"], template={"source": "model file", "sha256": model["gguf"]["sha256"]},
-        device={"class": "apple-silicon-gpu" if (platform.system(), platform.machine()) == ("Darwin", "arm64") else "cpu",
-                "name": platform.platform(), "memory_gb": None},
+        decoding=decoding, limits=pins["limits"], template=template_info, device=device_info,
         wall_s=round(wall, 1), per_answer_s=round(wall / len(lines), 1), retrieval=retrieval_info, tools=tools_info)
+    if backend:
+        manifest["timing"]["peak_memory_gb"] = round(backend.peak_allocated_gb(), 3)
     out = Path(args.out)
     (out / "predictions").mkdir(parents=True, exist_ok=True)
     (out / "runs").mkdir(parents=True, exist_ok=True)
-    pred_file = out / "predictions" / f"{args.system}-{args.split}-{run_id}.jsonl"
+    pred_file = out / "predictions" / f"{args.system}-{split}-{run_id}.jsonl"
     pred_file.write_text("".join(json.dumps(l) + "\n" for l in lines), encoding="utf-8")
     run_file = out / "runs" / f"{run_id}.json"
     run_file.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     passed = sum(1 for l in lines if l["valid"])
-    summary = {"system": args.system, "prompt": prompt_id, "split": args.split, "records": len(lines), "valid": passed,
+    summary = {"system": args.system, "prompt": prompt_id, "split": split, "records": len(lines), "valid": passed,
                "per_answer_s": manifest["timing"]["per_answer_s"], "wall_s": manifest["timing"]["wall_s"],
                "predictions": str(pred_file), "manifest": str(run_file)}
     if args.json:
         print(json.dumps(summary, indent=2))
         return 0
-    print(f"system {args.system}, prompt {prompt_id}, split {args.split}: {len(lines)} incidents")
+    print(f"system {args.system}, prompt {prompt_id}, split {split}: {len(lines)} incidents")
     print(f"decoding: temperature {decoding['temperature']}, top_p {decoding['top_p']}, max_new_tokens {decoding['max_new_tokens']}, seed {decoding['seed']}")
     print(f"answers that passed the contract check: {passed} of {len(lines)}")
     print(f"seconds per answer: {summary['per_answer_s']} ({len(lines)} answers in {summary['wall_s']} s)")
@@ -1304,6 +1373,12 @@ def _need_gpu(backend, what):
                        f"or use the supplied session file {gpu_mod.SUPPLIED_FILE}")
 
 
+def _need_cuda(backend, what):
+    if not backend.available():
+        raise KitError(f"{what} needs a GPU, and there is no CUDA GPU here (or PyTorch is not installed). "
+                       "Run it in the GPU session of the module 12 lab (part B), or use the supplied results: bash m12/supplied/use.sh")
+
+
 def _session_path(module):
     pins_mod.module_number(module)
     return Path(module) / "work" / "report" / "gpu-session.json"
@@ -1455,7 +1530,105 @@ def cmd_gpu(args):
     return handlers[args.gpu_command](args, pins_mod.load_pins())
 
 
-COMMANDS = {"gpu": cmd_gpu, "index": cmd_index, "tools": cmd_tools, "predict": cmd_predict, "prompt": cmd_prompt, "report": cmd_report, "data": cmd_data, "eval": cmd_eval, "test": cmd_test, "criteria": cmd_criteria, "bundle": cmd_bundle, "contract": cmd_contract, "pins": cmd_pins, "serve": cmd_serve, "ask": cmd_ask, "tokens": cmd_tokens, "template": cmd_template, "check": cmd_check}
+def _load_count_impl(path):
+    path = Path(path)
+    if not path.is_file():
+        raise KitError(f"--impl file not found: {path}")
+    spec = importlib.util.spec_from_file_location("ft_impl_lora", path)
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+    except Exception as exc:
+        raise KitError(f"{path} could not be loaded: {type(exc).__name__}: {exc}") from None
+    if not callable(getattr(module, "trainable_weights", None)):
+        raise KitError(f"{path} has no function named trainable_weights")
+    return module.trainable_weights
+
+
+def _bundle_answer_reader(extra):
+    seed, _ = _bundle_roots()
+    extra = [*extra, labs_root() / "m12" / "supplied" / "bundles"]
+
+    def read(bundle_id):
+        try:
+            folder = bundle_mod.find_bundle(bundle_id, seed, extra)
+            return json.loads((folder / "reference" / "answer.json").read_text(encoding="utf-8")).get("answer")
+        except (KitError, OSError, json.JSONDecodeError):
+            return None
+    return read
+
+
+def cmd_train(args):
+    if args.train_command == "report":
+        doc = train_mod.build_report(args.work, _bundle_answer_reader([]))
+        path = Path(args.work) / "report" / "first-adapter.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        print("\n".join(train_mod.report_lines(doc)))
+        print(f"wrote {path}")
+        return 0
+    if not args.config:
+        raise KitError("say what to train: uv run ft train --config FILE (add --plan, --dry-run or --show-labels to look first), or ft train report --work DIR")
+    cfg = train_mod.read_config(args.config)
+    pins = pins_mod.load_pins()
+    if args.plan:
+        count_fn = _load_count_impl(args.impl) if args.impl else train_mod.trainable_weights
+        print("\n".join(train_mod.plan_lines(cfg, pins, count_fn, r=args.rank)))
+        return 0
+    backend = gpu_mod.get_backend()
+    if args.show_labels:
+        train_mod.show_labels(backend, cfg, pins, args.show_labels)
+        return 0
+    _need_cuda(backend, "training" if not args.dry_run else "the dry run")
+    if args.dry_run:
+        return train_mod.dry_run(backend, cfg, pins)
+    try:
+        train_mod.run_training(backend, cfg, pins)
+    except train_mod.TrainFailed as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def cmd_adapter(args):
+    if args.adapter_command != "check":
+        print("usage: ft adapter check --adapter DIR --bundle ID --out WORK", file=sys.stderr)
+        return 2
+    backend = gpu_mod.get_backend()
+    _need_cuda(backend, "checking an adapter")
+    pins = pins_mod.load_pins()
+    seed, _ = _bundle_roots()
+    folder = bundle_mod.find_bundle(args.bundle, seed, args.bundles or [])
+    train_mod.adapter_sha256(args.adapter)
+    system_text = (TASK_DIR / "prompts" / "contract-v1.md").read_text(encoding="utf-8").strip()
+    messages = predict_mod.build_messages(folder, system_text)
+    schema, rules = contract_mod.load_schema(TASK_DIR.name), contract_mod.load_rules(TASK_DIR.name)
+    ids = contract_mod.bundle_evidence_ids(folder)
+
+    def judge(text):
+        answer, _ = predict_mod._judge(text, ids, lambda a, i: contract_mod.validate_answer(a, i, schema=schema, rules=rules))
+        shown = answer if answer is not None else _loose_json(text)
+        return {"verdict": shown.get("verdict") if shown else None, "cause_code": shown.get("cause_code") if shown else None,
+                "valid": answer is not None}
+
+    doc = train_mod.adapter_check(backend, pins, args.adapter, folder.name, messages, judge)
+    path = Path(args.out) / "report" / "adapter-check.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    print("\n".join(train_mod.adapter_check_lines(doc)))
+    print(f"wrote {path}")
+    return 0 if doc["off_equals_base"] else 1
+
+
+def _loose_json(text):
+    try:
+        value = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    return value if isinstance(value, dict) else None
+
+
+COMMANDS = {"train": cmd_train, "adapter": cmd_adapter, "gpu": cmd_gpu, "index": cmd_index, "tools": cmd_tools, "predict": cmd_predict, "prompt": cmd_prompt, "report": cmd_report, "data": cmd_data, "eval": cmd_eval, "test": cmd_test, "criteria": cmd_criteria, "bundle": cmd_bundle, "contract": cmd_contract, "pins": cmd_pins, "serve": cmd_serve, "ask": cmd_ask, "tokens": cmd_tokens, "template": cmd_template, "check": cmd_check}
 
 
 def main(argv=None):

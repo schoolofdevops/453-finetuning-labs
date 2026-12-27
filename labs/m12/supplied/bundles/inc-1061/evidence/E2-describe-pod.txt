@@ -1,0 +1,68 @@
+Name:             tracking-api-5467fd64fc-wddkz
+Namespace:        quayside
+Priority:         0
+Service Account:  default
+Node:             ft-seed-control-plane/172.18.0.2
+Start Time:       Sun, 27 Dec 2026 21:58:04 +0530
+Labels:           app=tracking-api
+                  pod-template-hash=5467fd64fc
+Annotations:      <none>
+Status:           Pending
+IP:               10.244.0.103
+IPs:
+  IP:           10.244.0.103
+Controlled By:  ReplicaSet/tracking-api-5467fd64fc
+Containers:
+  tracking-api:
+    Container ID:  
+    Image:         python:3.12-alpine3.99
+    Image ID:      
+    Port:          8080/TCP
+    Host Port:     0/TCP
+    Command:
+      python
+      /app/tracking_api.py
+    State:          Waiting
+      Reason:       ImagePullBackOff
+    Ready:          False
+    Restart Count:  0
+    Readiness:      http-get http://:8080/healthz delay=0s timeout=1s period=5s successThreshold=1 failureThreshold=3
+    Environment:
+      PORT:               8080
+      TRACKING_DB_URL:    postgres://tracking@parcel-db.quayside.svc:5432/parcels
+      LABEL_PRINTER_URL:  http://label-printer.quayside.svc:8080
+      DEPENDENCY_CHECK:   enabled
+    Mounts:
+      /app from app (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-qdb2h (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  app:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      app-code
+    Optional:  false
+  kube-api-access-qdb2h:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  90s                default-scheduler  Successfully assigned quayside/tracking-api-5467fd64fc-wddkz to ft-seed-control-plane
+  Normal   BackOff    15s (x4 over 88s)  kubelet            spec.containers{tracking-api}: Back-off pulling image "python:3.12-alpine3.99"
+  Warning  Failed     15s (x4 over 88s)  kubelet            spec.containers{tracking-api}: Error: ImagePullBackOff
+  Normal   Pulling    3s (x4 over 90s)   kubelet            spec.containers{tracking-api}: Pulling image "python:3.12-alpine3.99"
+  Warning  Failed     2s (x4 over 88s)   kubelet            spec.containers{tracking-api}: Failed to pull image "python:3.12-alpine3.99": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/library/python:3.12-alpine3.99": failed to resolve reference "docker.io/library/python:3.12-alpine3.99": docker.io/library/python:3.12-alpine3.99: not found
+  Warning  Failed     2s (x4 over 88s)   kubelet            spec.containers{tracking-api}: Error: ErrImagePull

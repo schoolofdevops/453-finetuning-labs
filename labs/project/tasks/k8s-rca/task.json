@@ -81,6 +81,10 @@
         "pod_status",
         "event_reasons"
       ]
+    },
+    "F0": {
+      "prompt": "contract-v1",
+      "adapter": true
     }
   },
   "retrieval": {

@@ -89,7 +89,7 @@ def _same(values, default):
     return values.pop() if len(values) == 1 else default
 
 
-def run(pred_path, *, task_dir, seed_dir, split=None, out_dir=None, impl=None, now=None):
+def run(pred_path, *, task_dir, seed_dir, split=None, out_dir=None, impl=None, now=None, extra_dirs=()):
     """Score the file, write the score files and a run manifest, and return the scores/1 document."""
     pred_path, task_dir = Path(pred_path), Path(task_dir)
     records = read_predictions(pred_path)
@@ -102,7 +102,7 @@ def run(pred_path, *, task_dir, seed_dir, split=None, out_dir=None, impl=None, n
     rows, splits = [], []
     for record in records:
         bundle_id = record["record_id"].split(".")[0]
-        folder = find_bundle(bundle_id, seed_dir)
+        folder = find_bundle(bundle_id, seed_dir, extra_dirs)
         bundle = json.loads((folder / "bundle.json").read_text(encoding="utf-8"))
         if split and bundle.get("split") != split:
             raise KitError(f"{record['record_id']}: that incident is in the {bundle.get('split')} split, not {split}. "

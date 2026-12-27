@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "id": "m12-opt-labels",
+      "describe": "A label report exists for one record, and its counted tokens are fewer than its ignored tokens",
+      "run": "cd labs && jq -r '[.schema, (.counted_tokens < .ignored_tokens)] | @tsv' m12/work/report/labels-inc-0001.diagnose.json",
+      "assert": {
+        "matches": "^label-report/1\\ttrue\\s*$"
+      },
+      "hint": "In the session run: ft train --config m12/work/train.json --show-labels inc-0001.diagnose, and download the report folder."
+    },
+    {
+      "id": "m12-opt-two-loads",
+      "describe": "Two training manifests exist, loaded as nf4 and as fp16",
+      "run": "cd labs && jq -r 'select(.kind==\"train\") | .train.load' m12/work/runs/*.json | sort -u | tr '\\n' ' '",
+      "assert": {
+        "matches": "^fp16 nf4\\s*$"
+      },
+      "hint": "In the same session run the optional LoRA cells (train-lora.json), then download the runs folder again."
+    }
+  ]
+}

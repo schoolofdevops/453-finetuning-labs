@@ -1,0 +1,121 @@
+{
+  "checks": [
+    {
+      "id": "m12-kit-tests",
+      "describe": "The toolkit's own tests pass",
+      "run": "cd labs && uv run python -m unittest discover -s project/tests 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^OK$"
+      },
+      "hint": "Run: uv run python -m unittest discover -s project/tests and read the first failure."
+    },
+    {
+      "id": "m12-count-exact",
+      "describe": "The solution's trainable_weights gives fixed numbers on fixed layers: rank x (inputs + outputs) x copies, summed (deterministic)",
+      "run": "cd labs && uv run python -c \"import sys; sys.path.insert(0,'m12/solution'); from lora import trainable_weights as t; L=[{'name':'a','in':100,'out':50,'count':2},{'name':'b','in':10,'out':10,'count':1}]; print(t(L,4), t(L,8))\"",
+      "assert": {
+        "matches": "^1280 2560\\s*$"
+      },
+      "hint": "m12/solution/lora.py was edited. Restore it from the repository."
+    },
+    {
+      "id": "m12-your-count",
+      "describe": "Your m12/work/lora.py passes the three test cases, and the plan prints 17,432,576 at rank 16",
+      "run": "cd labs && uv run python -m unittest m12/work/test_lora.py 2>&1 | tail -n 1; uv run ft train --config m12/starter/train.json --plan --impl m12/work/lora.py | grep -c '17,432,576'",
+      "assert": {
+        "matches": "^OK\\s+1\\s*$"
+      },
+      "hint": "Copy m12/starter/lora.py to m12/work/lora.py and complete trainable_weights: add r * (in + out) * count for every layer. Run: uv run python -m unittest m12/work/test_lora.py"
+    },
+    {
+      "id": "m12-starter-pristine",
+      "describe": "The starter config still has gradient checkpointing off and the starter function still returns 0",
+      "run": "cd labs && jq -r .gradient_checkpointing m12/starter/train.json; uv run python -c \"import sys; sys.path.insert(0,'m12/starter'); from lora import trainable_weights as t; print(t([{'name':'a','in':1,'out':1,'count':1}],4))\"",
+      "assert": {
+        "matches": "^false\\s+0\\s*$"
+      },
+      "hint": "m12/starter/ was edited. Restore it from the repository; do your work in m12/work/."
+    },
+    {
+      "id": "m12-train-run",
+      "describe": "A run manifest of kind train holds the config's rank, alpha and epochs; steps equal epochs times records; the device is a CUDA GPU; the evidence is measured or supplied; the trainable count equals rank x 1,089,536",
+      "run": "cd labs && jq -r --slurpfile c m12/work/train.json 'select(.kind==\"train\") | [(.train.r==$c[0].adapter.r),(.train.alpha==$c[0].adapter.alpha),(.train.epochs==$c[0].epochs),(.train.steps==.train.epochs*.train.records),.device.class,.evidence,(.train.trainable_parameters==.train.r*1089536)] | @tsv' m12/work/runs/*.json | head -n 1",
+      "assert": {
+        "matches": "^true\\ttrue\\ttrue\\ttrue\\tcuda-gpu\\t(measured|supplied)\\ttrue\\s*$"
+      },
+      "hint": "Unzip the download from the notebook into m12/work (unzip -o ~/Downloads/m12-results.zip -d m12/work), or run: bash m12/supplied/use.sh"
+    },
+    {
+      "id": "m12-loss-fell",
+      "describe": "In each training log the last epoch's mean loss is below the first epoch's (an ordering, never a number)",
+      "run": "cd labs && for f in m12/work/train-logs/*.jsonl; do jq -s -r 'map(select(.kind==\"epoch\") | .mean_loss) | if length > 1 and .[-1] < .[0] then \"fell\" else \"not\" end' $f; done",
+      "assert": {
+        "matches": "^(fell\\s*)+$"
+      },
+      "hint": "Open the train-logs file in m12/work: the epoch lines should show mean_loss going down. Train again with the starter config if they do not."
+    },
+    {
+      "id": "m12-predictions",
+      "describe": "Two prediction files of 16 lines, system F0, splits train and val; both run manifests name the adapter checksum of the training manifest",
+      "run": "cd labs && t=$(jq -r 'select(.kind==\"train\" and .train.load==\"nf4\") | .model.adapter_sha256' m12/work/runs/*.json | head -n 1); for s in train val; do f=$(ls m12/work/predictions/F0-$s-*.jsonl | head -n 1); id=$(basename $f .jsonl); id=${id#F0-$s-}; echo \"$s $(wc -l < $f | tr -d ' ') $(jq -r .system $f | sort -u | tr '\\n' ' ')$(jq -r --arg t \"$t\" '.model.adapter_sha256 == $t' m12/work/runs/$id.json)\"; done",
+      "assert": {
+        "matches": "^train 16 F0 true\\s+val 16 F0 true\\s*$"
+      },
+      "hint": "Run the two ft predict cells (d1, d2) in the same session as the training, with the adapter that run wrote, and download the results again."
+    },
+    {
+      "id": "m12-scores",
+      "describe": "Both score files validate and hold a joint_accuracy",
+      "run": "cd labs && uv run ft check m12/work/scores | tail -n 1; for s in train val; do f=$(ls m12/work/scores/F0-$s-*.json | head -n 1); jq -r '.metrics.joint_accuracy | type' $f; done",
+      "assert": {
+        "matches": "^checked \\d+ files?: 0 invalid\\s+number\\s+number\\s*$"
+      },
+      "hint": "Score both prediction files: uv run ft eval --pred m12/work/predictions/F0-train-*.jsonl --split train --bundles m12/supplied/bundles, then the same for val."
+    },
+    {
+      "id": "m12-adapter-off",
+      "describe": "report/adapter-check.json validates and says the adapter-off answer equals the base answer",
+      "run": "cd labs && uv run ft check m12/work/report | tail -n 1; jq -r '[.schema, .off_equals_base] | @tsv' m12/work/report/adapter-check.json",
+      "assert": {
+        "matches": "^checked \\d+ files?: 0 invalid\\s+adapter-check/1\\ttrue\\s*$"
+      },
+      "hint": "Run the adapter check cell (d3) in the session, then download the results again."
+    },
+    {
+      "id": "m12-report",
+      "describe": "report/first-adapter.json validates",
+      "run": "cd labs && uv run ft check m12/work/report | tail -n 1; jq -r .schema m12/work/report/first-adapter.json",
+      "assert": {
+        "matches": "^checked \\d+ files?: 0 invalid\\s+adapter-report/1\\s*$"
+      },
+      "hint": "Run: uv run ft train report --work m12/work"
+    },
+    {
+      "id": "m12-notebook",
+      "describe": "The notebook holds only cells that start with !, % or the download lines, and clones tag v0.12.0",
+      "run": "cd labs && jq -r '[.cells[] | select(.cell_type==\"code\") | (.source | if type==\"array\" then join(\"\") else . end) | select((startswith(\"!\") or startswith(\"%\") or startswith(\"from google.colab\")) | not)] | length' gpu/notebooks/m12.ipynb; grep -c -- '--branch v0.12.0' gpu/notebooks/m12.ipynb",
+      "assert": {
+        "matches": "^0\\s+1\\s*$"
+      },
+      "hint": "gpu/notebooks/m12.ipynb was edited. Restore it from the repository."
+    },
+    {
+      "id": "m12-supplied",
+      "describe": "The supplied results validate and are marked supplied; train-16.jsonl passes the record checks",
+      "run": "cd labs && uv run ft check m12/supplied/results | tail -n 1; jq -rs 'map(.evidence) | unique | join(\",\")' m12/supplied/results/runs/*.json; wc -l < m12/supplied/train-16.jsonl | tr -d ' '; uv run ft data check m12/supplied/train-16.jsonl | tail -n 1",
+      "assert": {
+        "matches": "^checked \\d+ files?: 0 invalid\\s+supplied\\s+16\\s+all checks passed\\s*$"
+      },
+      "hint": "m12/supplied/ was edited. Restore it from the repository."
+    },
+    {
+      "id": "m12-work-valid",
+      "describe": "ft check m12/work finds no invalid file",
+      "run": "cd labs && uv run ft check m12/work >/dev/null; echo exit=$?",
+      "assert": {
+        "matches": "^exit=0\\s*$"
+      },
+      "hint": "Run: uv run ft check m12/work and read the first invalid line."
+    }
+  ]
+}

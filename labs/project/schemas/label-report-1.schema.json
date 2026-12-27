@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "required": ["schema", "record_id", "total_tokens", "ignored_tokens", "counted_tokens", "counted_percent", "evidence", "boundary"],
+  "properties": {
+    "schema": {"const": "label-report/1"},
+    "record_id": {"type": "string", "minLength": 1},
+    "evidence": {"enum": ["measured", "supplied"]},
+    "total_tokens": {"type": "integer", "minimum": 1},
+    "ignored_tokens": {"type": "integer", "minimum": 0},
+    "counted_tokens": {"type": "integer", "minimum": 1},
+    "counted_percent": {"type": "number"},
+    "boundary": {
+      "type": "object",
+      "required": ["last_ignored", "first_counted"],
+      "properties": {
+        "last_ignored": {"type": "string"},
+        "first_counted": {"type": "string"}
+      }
+    }
+  }
+}

@@ -26,6 +26,48 @@
       "template_kwargs": {
         "enable_thinking": false
       },
+      "lora_layers": {
+        "blocks": 28,
+        "per_block": [
+          {
+            "name": "q_proj",
+            "in": 2048,
+            "out": 2048
+          },
+          {
+            "name": "k_proj",
+            "in": 2048,
+            "out": 1024
+          },
+          {
+            "name": "v_proj",
+            "in": 2048,
+            "out": 1024
+          },
+          {
+            "name": "o_proj",
+            "in": 2048,
+            "out": 2048
+          },
+          {
+            "name": "gate_proj",
+            "in": 2048,
+            "out": 6144
+          },
+          {
+            "name": "up_proj",
+            "in": 2048,
+            "out": 6144
+          },
+          {
+            "name": "down_proj",
+            "in": 6144,
+            "out": 2048
+          }
+        ],
+        "evidence": "derived",
+        "note": "From the model's configuration; the total at rank 16 (17,432,576) equals the count the library printed in the school's GPU session of 2026-12-28."
+      },
       "parts": {
         "evidence": "measured",
         "items": [
@@ -100,7 +142,12 @@
     },
     "bits": {
       "bf16": 16,
+      "fp16": 16,
       "nf4": 4
+    },
+    "train": {
+      "compute_dtype": "float16",
+      "note": "Training and answering with an adapter use float16 compute on the free T4 card. Measured in the school's GPU session of 2026-12-28: bfloat16 was about five times slower per step on this card (module 12 research, probe 4)."
     }
   }
 }
