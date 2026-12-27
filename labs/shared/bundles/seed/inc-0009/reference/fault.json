@@ -1,0 +1,12 @@
+{
+  "schema": "fault/1",
+  "blueprint_id": "bp-009",
+  "mechanism": "storage.claim-not-found",
+  "component": {
+    "kind": "Deployment",
+    "name": "tracking-api",
+    "namespace": "quayside"
+  },
+  "fault": "The Pod mounts the PersistentVolumeClaim label-archive, which does not exist.",
+  "repair": "Remove the volume (healthy.yaml)."
+}

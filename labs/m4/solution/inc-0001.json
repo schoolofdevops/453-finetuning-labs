@@ -1,0 +1,18 @@
+{
+  "schema": "annotation/1",
+  "bundle_id": "inc-0001",
+  "verdict": "diagnosed",
+  "symptom": "The tracking-api Pod keeps restarting and is in CrashLoopBackOff.",
+  "decisive": [
+    {
+      "id": "E3",
+      "line": "2026-12-24T18:55:50.463001945Z 2026-12-24 18:55:50,462 ERROR tracking-api configuration error: required environment variable TRACKING_DB_URL is not set"
+    },
+    {
+      "id": "E4",
+      "line": "- name: TRACKING_DATABASE_URL"
+    }
+  ],
+  "probable_cause": "The service needs a setting called TRACKING_DB_URL, but the Deployment sets it under a different name, TRACKING_DATABASE_URL.",
+  "missing": ""
+}

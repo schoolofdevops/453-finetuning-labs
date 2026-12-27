@@ -1,0 +1,12 @@
+{
+  "schema": "fault/1",
+  "blueprint_id": "bp-003",
+  "mechanism": "service-networking.selector-mismatch",
+  "component": {
+    "kind": "Service",
+    "name": "tracking-api",
+    "namespace": "quayside"
+  },
+  "fault": "The Service selects Pods labelled app=tracking. The Pods are labelled app=tracking-api, so the Service has no endpoints.",
+  "repair": "Set the Service selector to app=tracking-api (healthy.yaml)."
+}

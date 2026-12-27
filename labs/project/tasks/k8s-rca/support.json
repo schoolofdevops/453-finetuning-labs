@@ -1,0 +1,111 @@
+{
+  "schema": "support/1",
+  "causes": [
+    {
+      "cause_code": "config.missing-env-var",
+      "signs": [
+        {
+          "pattern": "required environment variable \\S+ is not set",
+          "describes": "a log line saying that a required environment variable is not set"
+        }
+      ]
+    },
+    {
+      "cause_code": "config.wrong-command",
+      "signs": [
+        {
+          "pattern": "can't open file|No such file or directory",
+          "describes": "a log line saying that the start command's file cannot be opened"
+        }
+      ]
+    },
+    {
+      "cause_code": "image.tag-not-found",
+      "signs": [
+        {
+          "pattern": "Failed to pull image .*NotFound|ErrImagePull|ImagePullBackOff",
+          "describes": "a failed image pull: not found, ErrImagePull or ImagePullBackOff"
+        }
+      ]
+    },
+    {
+      "cause_code": "probes.readiness-wrong-port",
+      "signs": [
+        {
+          "pattern": "Readiness probe failed",
+          "describes": "a failed readiness probe"
+        },
+        {
+          "pattern": "Readiness:\\s+http-get",
+          "describes": "a readiness probe in the Pod description"
+        }
+      ]
+    },
+    {
+      "cause_code": "resources.memory-limit-too-low",
+      "signs": [
+        {
+          "pattern": "OOMKilled",
+          "describes": "OOMKilled as the container's last state"
+        }
+      ]
+    },
+    {
+      "cause_code": "scheduling.node-selector-unsatisfiable",
+      "signs": [
+        {
+          "pattern": "didn't match Pod's node affinity/selector",
+          "describes": "an event saying that no node matched the selector"
+        },
+        {
+          "pattern": "Node-Selectors:\\s+\\S+=\\S+",
+          "describes": "a node selector in the Pod description"
+        }
+      ]
+    },
+    {
+      "cause_code": "service-networking.selector-mismatch",
+      "signs": [
+        {
+          "pattern": "Selector:\\s+\\S+=\\S+",
+          "describes": "a Service selector next to an empty endpoints list"
+        }
+      ]
+    },
+    {
+      "cause_code": "storage.claim-not-found",
+      "signs": [
+        {
+          "pattern": "persistentvolumeclaim \\\".*\\\" not found",
+          "describes": "an event saying that the persistent volume claim was not found"
+        },
+        {
+          "pattern": "ClaimName:",
+          "describes": "a claim named in the Pod's volumes"
+        }
+      ]
+    },
+    {
+      "cause_code": "access-control.service-account-not-found",
+      "signs": [
+        {
+          "pattern": "serviceaccount \\\".*\\\" not found",
+          "describes": "an event saying that the service account was not found"
+        },
+        {
+          "pattern": "serviceAccountName:",
+          "describes": "a service account named in the manifest"
+        }
+      ]
+    },
+    {
+      "cause_code": "dependency.wrong-address",
+      "signs": [
+        {
+          "pattern": "is not reachable|timed out",
+          "describes": "a log line saying that a dependency is not reachable or timed out"
+        }
+      ]
+    }
+  ]
+}

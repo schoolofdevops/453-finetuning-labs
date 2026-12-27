@@ -1,0 +1,30 @@
+{
+  "schema": "my-contract/1",
+  "task": "",
+  "input": "",
+  "output_fields": [
+    {
+      "name": "",
+      "allowed_values": "",
+      "why": ""
+    }
+  ],
+  "labels": [],
+  "cases_a_bad_model_fails": [
+    {
+      "input": "",
+      "bad_output": "",
+      "why_it_must_fail": ""
+    },
+    {
+      "input": "",
+      "bad_output": "",
+      "why_it_must_fail": ""
+    },
+    {
+      "input": "",
+      "bad_output": "",
+      "why_it_must_fail": ""
+    }
+  ]
+}

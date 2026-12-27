@@ -1,0 +1,59 @@
+{
+  "schema": "run/1",
+  "run_id": "20261226T223134-3727",
+  "kind": "predict",
+  "module": "m10",
+  "evidence": "supplied",
+  "system": "B2",
+  "model": {
+    "key": "base",
+    "repo": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "adapter_sha256": null,
+    "precision": "q4_k_m",
+    "runtime": "llama.cpp 1.2.0 (build 13368)"
+  },
+  "dataset": {
+    "dataset": null,
+    "split": "val",
+    "records": 30,
+    "records_sha256": "4494628525c1f6841413c2bb11b52784b72dcb317b7270a09722ea33f9540598"
+  },
+  "prompt": {
+    "id": "engineered-v1",
+    "file": "tasks/k8s-rca/prompts/engineered-v1.md",
+    "sha256": "786e68fe8ee2c9f70c5d262fa41ae05c666e3321837f2e289cc5b2d087766694"
+  },
+  "decoding": {
+    "temperature": 0,
+    "top_p": 1,
+    "max_new_tokens": 512,
+    "seed": 453
+  },
+  "limits": {
+    "max_input_tokens": 7168,
+    "context_tokens": 8192
+  },
+  "template": {
+    "source": "model file",
+    "sha256": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897"
+  },
+  "retrieval": {
+    "index_sha256": "b865d766f143bde67dd608f7a91a5eca26cf351088200251fb0544cbad844db3",
+    "k": 3,
+    "passage_chars": 900,
+    "query": "make_query in m10/solution/query.py"
+  },
+  "tools": [],
+  "device": {
+    "class": "apple-silicon-gpu",
+    "name": "macOS-26.3-arm64-arm-64bit",
+    "memory_gb": null
+  },
+  "timing": {
+    "wall_s": 245.3,
+    "per_answer_s": 8.2,
+    "peak_memory_gb": null
+  },
+  "train": null
+}

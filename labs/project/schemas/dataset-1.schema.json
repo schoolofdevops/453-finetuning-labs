@@ -1,0 +1,88 @@
+{
+  "type": "object",
+  "required": [
+    "schema",
+    "dataset",
+    "task",
+    "counts",
+    "sha256",
+    "built_from"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "dataset/1"
+    },
+    "dataset": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task": {
+      "type": "string",
+      "minLength": 1
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "train",
+        "val",
+        "test"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "train": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "val": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "test": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "sha256": {
+      "type": "object",
+      "required": [
+        "train",
+        "val"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "train": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "val": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "built_from": {
+      "type": "string",
+      "minLength": 1
+    },
+    "blueprints": {
+      "type": "object",
+      "required": [
+        "train",
+        "val"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "train": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "val": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

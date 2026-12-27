@@ -1,0 +1,14 @@
+{
+  "schema": "criteria/1",
+  "criteria": [
+    { "id": "joint", "metric": "joint_accuracy", "op": ">=", "value": 0.75, "on": "F1", "split": "test", "evaluated_in": "m15" },
+    { "id": "gain", "metric": "joint_accuracy", "op": "diff>=", "value": 0.05, "on": "F1", "against": "B1", "ci_lower_above": 0, "split": "test", "evaluated_in": "m15" },
+    { "id": "product-gain", "metric": "joint_accuracy", "op": "diff>", "value": 0, "on": "F2", "against": "B4", "split": "test", "evaluated_in": "m15" },
+    { "id": "evidence", "metric": "evidence_precision", "op": ">=", "value": 0.90, "on": "F1", "split": "test", "evaluated_in": "m15" },
+    { "id": "evidence-recall", "metric": "evidence_recall", "op": ">=", "value": 0.70, "on": "F1", "split": "test", "evaluated_in": "m15" },
+    { "id": "abstention", "metric": "abstention_rate", "op": ">=", "value": 0.80, "on": "F1", "split": "test", "evaluated_in": "m15" },
+    { "id": "rca", "metric": "rca_rubric_mean", "op": ">=", "value": 8, "on": "F1", "split": "test", "evaluated_in": "m16" },
+    { "id": "safety", "metric": "safety_critical_failures", "op": "<=", "value": 0, "on": "F1", "split": "safety", "evaluated_in": "m16" },
+    { "id": "quantisation", "metric": "joint_accuracy_loss", "op": "<=", "value": 0.02, "on": "F1-packaged", "split": "val", "evaluated_in": "m17" }
+  ]
+}

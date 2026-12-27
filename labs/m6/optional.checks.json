@@ -1,0 +1,31 @@
+{
+  "checks": [
+    {
+      "id": "m6-opt-macro-tests",
+      "describe": "The macro F1 tests pass against the completed solution",
+      "run": "cd labs && env MACRO_F1=m6/solution/macro_f1.py uv run python -m unittest m6/starter/test_macro_f1.py >/dev/null 2>&1; echo \"solution=$?\"",
+      "assert": {
+        "matches": "solution=0\\s*$"
+      },
+      "hint": "Restore m6/solution and m6/starter/test_macro_f1.py from the repository."
+    },
+    {
+      "id": "m6-opt-macro-agrees",
+      "describe": "The macro F1 the kit wrote for the base model is 26.1% and the completed macro_f1.py agrees",
+      "run": "cd labs && a=$(uv run python m6/solution/macro_f1.py m6/work/scores/base-*.records.jsonl | tail -n 1 | sed 's/macro_f1 //'); b=$(jq -r '((.metrics.macro_f1 * 1000 | round) / 10 | tostring) + \"%\"' m6/work/scores/base-*[0-9a-f].json); echo \"$a $b\"",
+      "assert": {
+        "matches": "^26\\.1% 26\\.1%\\s*$"
+      },
+      "hint": "Run: make eval M=m6 so the score files exist, then: uv run python m6/starter/macro_f1.py m6/work/scores/base-*.records.jsonl"
+    },
+    {
+      "id": "m6-opt-judge",
+      "describe": "The judge's grades are saved and nothing is left listening on port 8453",
+      "run": "cd labs && test -s m6/work/judge.jsonl && jq -e '.schema == \"judge/1\"' m6/work/judge.jsonl >/dev/null && echo judge-ok; lsof -i :8453 >/dev/null 2>&1; echo \"listening=$?\"",
+      "assert": {
+        "matches": "judge-ok\\s+listening=1\\s*$"
+      },
+      "hint": "Write build_prompt() in m6/starter/judge.py and run the judge. Stop the server with: uv run ft serve --stop"
+    }
+  ]
+}

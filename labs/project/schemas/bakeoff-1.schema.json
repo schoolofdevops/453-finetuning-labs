@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "required": ["schema", "model_key", "prompt_id", "seconds", "text"],
+  "properties": {
+    "schema": {"const": "bakeoff/1"},
+    "model_key": {"enum": ["base", "base-small", "base-alt"]},
+    "prompt_id": {"type": "string", "minLength": 1},
+    "seconds": {"type": "number", "minimum": 0},
+    "text": {"type": "string"}
+  }
+}

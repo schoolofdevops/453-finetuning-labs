@@ -1,0 +1,14 @@
+2026-12-25T06:36:34.233722465Z 2026-12-25 06:36:34,231 INFO tracking-api starting tracking-api version 2.4.1
+2026-12-25T06:36:34.233975923Z 2026-12-25 06:36:34,231 INFO tracking-api loading configuration from environment
+2026-12-25T06:36:37.283428591Z 2026-12-25 06:36:37,282 WARNING tracking-api label-printer check 1 of 10 failed: GET http://label-printer.quayside.svc:8081/healthz: <urlopen error timed out>
+2026-12-25T06:36:42.308356677Z 2026-12-25 06:36:42,307 WARNING tracking-api label-printer check 2 of 10 failed: GET http://label-printer.quayside.svc:8081/healthz: <urlopen error timed out>
+2026-12-25T06:36:47.324173513Z 2026-12-25 06:36:47,322 WARNING tracking-api label-printer check 3 of 10 failed: GET http://label-printer.quayside.svc:8081/healthz: <urlopen error timed out>
+2026-12-25T06:36:52.331575223Z 2026-12-25 06:36:52,331 WARNING tracking-api label-printer check 4 of 10 failed: GET http://label-printer.quayside.svc:8081/healthz: <urlopen error timed out>
+2026-12-25T06:36:57.337136226Z 2026-12-25 06:36:57,336 WARNING tracking-api label-printer check 5 of 10 failed: GET http://label-printer.quayside.svc:8081/healthz: <urlopen error timed out>
+2026-12-25T06:37:02.343581687Z 2026-12-25 06:37:02,342 WARNING tracking-api label-printer check 6 of 10 failed: GET http://label-printer.quayside.svc:8081/healthz: <urlopen error timed out>
+2026-12-25T06:37:07.349950189Z 2026-12-25 06:37:07,349 WARNING tracking-api label-printer check 7 of 10 failed: GET http://label-printer.quayside.svc:8081/healthz: <urlopen error timed out>
+2026-12-25T06:37:12.356304858Z 2026-12-25 06:37:12,355 WARNING tracking-api label-printer check 8 of 10 failed: GET http://label-printer.quayside.svc:8081/healthz: <urlopen error timed out>
+2026-12-25T06:37:17.363713569Z 2026-12-25 06:37:17,362 WARNING tracking-api label-printer check 9 of 10 failed: GET http://label-printer.quayside.svc:8081/healthz: <urlopen error timed out>
+2026-12-25T06:37:22.376283946Z 2026-12-25 06:37:22,373 WARNING tracking-api label-printer check 10 of 10 failed: GET http://label-printer.quayside.svc:8081/healthz: <urlopen error timed out>
+2026-12-25T06:37:24.376636197Z 2026-12-25 06:37:24,375 ERROR tracking-api dependency error: label-printer is not reachable
+2026-12-25T06:37:24.376689489Z 2026-12-25 06:37:24,376 ERROR tracking-api startup aborted

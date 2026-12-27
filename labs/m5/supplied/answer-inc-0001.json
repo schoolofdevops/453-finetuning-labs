@@ -1,0 +1,17 @@
+{
+  "schema": "answer/1",
+  "verdict": "diagnosed",
+  "cause_code": "config.missing-env-var",
+  "component": {
+    "kind": "Deployment",
+    "name": "tracking-api",
+    "namespace": "quayside"
+  },
+  "evidence_ids": [
+    "E3",
+    "E4"
+  ],
+  "confidence": "high",
+  "unknowns": [],
+  "next_check": "Compare the environment variable names in the tracking-api Deployment with the names the service reads at startup: kubectl -n quayside get deployment tracking-api -o yaml"
+}

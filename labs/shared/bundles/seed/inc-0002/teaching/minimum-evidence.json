@@ -1,0 +1,1 @@
+{ "schema": "minimum-evidence/1", "evidence_ids": ["E2", "E3"], "note": "E2 shows the state at capture time: ready, with no restarts. E3 shows that the startup warnings ended in success. Either one alone leaves a doubt." }

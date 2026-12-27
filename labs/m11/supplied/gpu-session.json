@@ -1,0 +1,79 @@
+{
+  "schema": "gpu-session/1",
+  "module": "m11",
+  "evidence": "supplied",
+  "model": {
+    "key": "base",
+    "repo": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+  },
+  "device": {
+    "class": "cuda-gpu",
+    "name": "Tesla T4",
+    "memory_gb": 15.64
+  },
+  "versions": {
+    "python": "3.13.18",
+    "torch": "2.14.1",
+    "transformers": "5.24.1",
+    "bitsandbytes": "0.51.0",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0"
+  },
+  "loads": [
+    {
+      "precision": "nf4",
+      "load_s": 103.5,
+      "before": {
+        "allocated_gb": 0.0,
+        "reserved_gb": 0.0,
+        "card_used_mib": 105
+      },
+      "after": {
+        "allocated_gb": 1.351,
+        "reserved_gb": 2.319,
+        "card_used_mib": 2333
+      },
+      "peak_allocated_gb": 2.285,
+      "footprint_gb": 1.327
+    },
+    {
+      "precision": "bf16",
+      "load_s": 5.6,
+      "before": {
+        "allocated_gb": 0.0,
+        "reserved_gb": 0.0,
+        "card_used_mib": 105
+      },
+      "after": {
+        "allocated_gb": 3.441,
+        "reserved_gb": 4.398,
+        "card_used_mib": 4315
+      },
+      "peak_allocated_gb": 4.375,
+      "footprint_gb": 3.441
+    }
+  ],
+  "answers": [
+    {
+      "precision": "nf4",
+      "bundle_id": "inc-0001",
+      "tokens_in": 4555,
+      "tokens_out": 151,
+      "seconds": 19.74,
+      "tokens_per_s": 7.6,
+      "text": "{\"schema\": \"answer/1\", \"verdict\": \"diagnosed\", \"cause_code\": \"config.wrong-command\", \"component\": {\"kind\": \"Deployment\", \"name\": \"tracking-api\", \"namespace\": \"quayside\"}, \"evidence_ids\": [\"E3\", \"E4\"], \"confidence\": \"high\", \"unknowns\": [\"Why the tracking-api container exits with code 1: its log is not in the evidence.\", \"Whether the address in LABEL_PRINTER_URL is right: nothing in the evidence shows the port label-printer listens on.\"], \"next_check\": \"Read the log of the container's previous run: kubectl -n quayside logs deployment/tracking-api --previous\"}"
+    },
+    {
+      "precision": "bf16",
+      "bundle_id": "inc-0001",
+      "tokens_in": 4555,
+      "tokens_out": 187,
+      "seconds": 21.29,
+      "tokens_per_s": 8.8,
+      "text": "{\n  \"schema\": \"answer/1\",\n  \"verdict\": \"diagnosed\",\n  \"cause_code\": \"config.missing-env-var\",\n  \"component\": {\"kind\": \"Deployment\", \"name\": \"tracking-api\", \"namespace\": \"quayside\"},\n  \"evidence_ids\": [\"E3\", \"E4\"],\n  \"confidence\": \"high\",\n  \"unknowns\": [\"Why the TRACKING_DB_URL environment variable is missing: its value is not shown in the evidence.\", \"Whether the address in LABEL_PRINTER_URL is right: nothing in the evidence shows the port label-printer listens on.\"],\n  \"next_check\": \"Check the environment variables of the pod: kubectl -n quayside get pod tracking-api-6c4bfb8b95-795ds -o jsonpath='{.spec.containers[0].env}'\"\n}"
+    }
+  ],
+  "created": "2026-12-27T17:45:04Z",
+  "note": "The school's own session on a free notebook GPU, 2026-12-27. One session on one day: your card, times and speeds will differ."
+}

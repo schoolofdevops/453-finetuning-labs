@@ -1,0 +1,35 @@
+{
+  "schema": "sources/1",
+  "sources": [
+    {
+      "source_id": "seed-incidents",
+      "use": "training",
+      "name": "Twelve incidents recorded on a local test cluster",
+      "url": "labs/shared/bundles/seed",
+      "licence": "",
+      "attribution": null,
+      "checked_on": "",
+      "note": null
+    },
+    {
+      "source_id": "practice-variants",
+      "use": "training",
+      "name": "Practice variants made from the twelve incidents by a script",
+      "url": "labs/m8/supplied/make-practice.py",
+      "licence": "",
+      "attribution": null,
+      "checked_on": "",
+      "note": null
+    },
+    {
+      "source_id": "teacher-model",
+      "use": "excluded",
+      "name": "The base model, as a teacher for rewording",
+      "url": "Qwen/Qwen3-1.7B",
+      "licence": "",
+      "attribution": null,
+      "checked_on": "",
+      "note": null
+    }
+  ]
+}

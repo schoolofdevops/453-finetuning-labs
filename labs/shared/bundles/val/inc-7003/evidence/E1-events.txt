@@ -1,0 +1,22 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+53s         Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+53s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-896d5fb5b from 0 to 1
+53s         Normal    SuccessfulCreate    replicaset/tracking-api-896d5fb5b     Created pod: tracking-api-896d5fb5b-tmks2
+53s         Normal    Scheduled           pod/label-printer-544c9ccc69-6vgvq    Successfully assigned harbour/label-printer-544c9ccc69-6vgvq to ft-seed-control-plane
+53s         Normal    Scheduled           pod/tracking-api-896d5fb5b-tmks2      Successfully assigned harbour/tracking-api-896d5fb5b-tmks2 to ft-seed-control-plane
+53s         Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-6vgvq
+52s         Normal    Started             pod/tracking-api-896d5fb5b-tmks2      Container started
+52s         Normal    Pulled              pod/label-printer-544c9ccc69-6vgvq    Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+52s         Normal    Pulled              pod/tracking-api-896d5fb5b-tmks2      Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+52s         Normal    Created             pod/tracking-api-896d5fb5b-tmks2      Container created
+52s         Normal    Started             pod/label-printer-544c9ccc69-6vgvq    Container started
+52s         Normal    Created             pod/label-printer-544c9ccc69-6vgvq    Container created
+52s         Warning   Unhealthy           pod/label-printer-544c9ccc69-6vgvq    Readiness probe failed: Get "http://10.244.0.10:8080/healthz": dial tcp 10.244.0.10:8080: connect: connection refused
+51s         Warning   Unhealthy           pod/tracking-api-896d5fb5b-tmks2      Readiness probe failed: Get "http://10.244.0.11:8080/healthz": dial tcp 10.244.0.11:8080: connect: connection refused
+46s         Normal    Scheduled           pod/tracking-api-c44d8497b-6bbn9      Successfully assigned harbour/tracking-api-c44d8497b-6bbn9 to ft-seed-control-plane
+46s         Normal    SuccessfulCreate    replicaset/tracking-api-c44d8497b     Created pod: tracking-api-c44d8497b-6bbn9
+46s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-c44d8497b from 0 to 1
+45s         Normal    Created             pod/tracking-api-c44d8497b-6bbn9      Container created
+45s         Normal    Started             pod/tracking-api-c44d8497b-6bbn9      Container started
+45s         Normal    Pulled              pod/tracking-api-c44d8497b-6bbn9      Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+3s          Warning   Unhealthy           pod/tracking-api-c44d8497b-6bbn9      Readiness probe failed: Get "http://10.244.0.14:9090/healthz": dial tcp 10.244.0.14:9090: connect: connection refused

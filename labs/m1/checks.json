@@ -1,0 +1,39 @@
+{
+  "checks": [
+    {
+      "id": "m1-python",
+      "describe": "uv runs the lab Python, version 3.12",
+      "run": "cd labs && uv run python --version",
+      "assert": { "matches": "^Python 3\\.12\\." },
+      "hint": "Run the commands from the labs/ folder and install uv as the Environment page describes."
+    },
+    {
+      "id": "m1-review-accepts",
+      "describe": "The review accepts the completed decisions and exits 0",
+      "run": "cd labs && uv run python m1/review.py m1/solution/decisions.json; echo \"exit=$?\"",
+      "assert": { "matches": "6 of 6 accepted[\\s\\S]*exit=0" },
+      "hint": "m1/review.py or m1/supplied/reference.json was changed. Restore both from the repository."
+    },
+    {
+      "id": "m1-review-questions",
+      "describe": "The review questions fine-tuning for the policy requirement and exits 1",
+      "run": "cd labs && uv run python m1/review.py m1/starter/decisions.json; echo \"exit=$?\"",
+      "assert": { "matches": "fine-tuning: reconsider[\\s\\S]*0 of 6 accepted[\\s\\S]*exit=1" },
+      "hint": "The starter file records fine-tuning for R1. The review must mark it reconsider and exit 1."
+    },
+    {
+      "id": "m1-review-bad-input",
+      "describe": "A file that does not exist is a setup problem, exit 2",
+      "run": "cd labs && uv run python m1/review.py m1/no-such-file.json; echo \"exit=$?\"",
+      "assert": { "matches": "no such file[\\s\\S]*exit=2" },
+      "hint": "Exit code 2 means the command could not do its job. Check the path you gave."
+    },
+    {
+      "id": "m1-tests",
+      "describe": "The unit tests of the review script pass",
+      "run": "cd labs && uv run python -m unittest discover -s m1/tests 2>&1 | tail -n 1",
+      "assert": { "matches": "^OK$" },
+      "hint": "Run: uv run python -m unittest discover -s m1/tests and read the first failure."
+    }
+  ]
+}

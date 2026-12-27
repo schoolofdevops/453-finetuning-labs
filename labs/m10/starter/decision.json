@@ -1,0 +1,11 @@
+{
+  "schema": "go-decision/1",
+  "decision": "WRITE THIS: go or no-go",
+  "reason": "WRITE THIS: one or two sentences that use the numbers",
+  "best_system": "WRITE THIS: the system with the most faults right, for example B2",
+  "best_joint_accuracy": 0,
+  "criterion_value": 0,
+  "gap": 0,
+  "criteria_provisional": true,
+  "n_incidents": 30
+}

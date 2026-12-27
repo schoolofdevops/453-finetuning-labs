@@ -1,0 +1,1 @@
+{ "schema": "minimum-evidence/1", "evidence_ids": ["E2", "E3"], "note": "E2 shows the selector and the empty endpoint list. E3 shows the label the Pod really carries. The mismatch needs both." }

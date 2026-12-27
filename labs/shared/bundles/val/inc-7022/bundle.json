@@ -1,0 +1,24 @@
+{
+  "schema": "bundle/1",
+  "bundle_id": "inc-7022",
+  "blueprint_id": "bp-v02",
+  "task": "k8s-rca",
+  "case_type": "fault",
+  "family": "image",
+  "mechanism": "image.tag-not-found",
+  "split": "val",
+  "captured": {
+    "tool": "kind",
+    "kubernetes": "v1.37.0",
+    "points_s": [
+      120
+    ]
+  },
+  "source": "injected",
+  "licence": "CC-BY-4.0",
+  "review": {
+    "status": "draft",
+    "by": null,
+    "on": "2026-12-26"
+  }
+}

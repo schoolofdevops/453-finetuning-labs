@@ -1,0 +1,125 @@
+{
+  "schema": "sources/1",
+  "sources": [
+    {
+      "source_id": "k8s-debug-pods",
+      "use": "retrieval",
+      "name": "Kubernetes documentation: debug-pods",
+      "url": "https://raw.githubusercontent.com/kubernetes/website/0efa660f0f281d34ef268eb54c2d8bd5d333a4dd/content/en/docs/tasks/debug/debug-application/debug-pods.md",
+      "licence": "CC-BY-4.0",
+      "attribution": "Copyright The Kubernetes Authors, CC BY 4.0",
+      "checked_on": "2026-12-27",
+      "note": "file k8s-debug-pods.md; pinned to commit 0efa660f0f281d34ef268eb54c2d8bd5d333a4dd"
+    },
+    {
+      "source_id": "k8s-debug-service",
+      "use": "retrieval",
+      "name": "Kubernetes documentation: debug-service",
+      "url": "https://raw.githubusercontent.com/kubernetes/website/0efa660f0f281d34ef268eb54c2d8bd5d333a4dd/content/en/docs/tasks/debug/debug-application/debug-service.md",
+      "licence": "CC-BY-4.0",
+      "attribution": "Copyright The Kubernetes Authors, CC BY 4.0",
+      "checked_on": "2026-12-27",
+      "note": "file k8s-debug-service.md; pinned to commit 0efa660f0f281d34ef268eb54c2d8bd5d333a4dd"
+    },
+    {
+      "source_id": "k8s-determine-reason-pod-failure",
+      "use": "retrieval",
+      "name": "Kubernetes documentation: determine-reason-pod-failure",
+      "url": "https://raw.githubusercontent.com/kubernetes/website/0efa660f0f281d34ef268eb54c2d8bd5d333a4dd/content/en/docs/tasks/debug/debug-application/determine-reason-pod-failure.md",
+      "licence": "CC-BY-4.0",
+      "attribution": "Copyright The Kubernetes Authors, CC BY 4.0",
+      "checked_on": "2026-12-27",
+      "note": "file k8s-determine-reason-pod-failure.md; pinned to commit 0efa660f0f281d34ef268eb54c2d8bd5d333a4dd"
+    },
+    {
+      "source_id": "k8s-configure-liveness-readiness-startup-probes",
+      "use": "retrieval",
+      "name": "Kubernetes documentation: configure-liveness-readiness-startup-probes",
+      "url": "https://raw.githubusercontent.com/kubernetes/website/0efa660f0f281d34ef268eb54c2d8bd5d333a4dd/content/en/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md",
+      "licence": "CC-BY-4.0",
+      "attribution": "Copyright The Kubernetes Authors, CC BY 4.0",
+      "checked_on": "2026-12-27",
+      "note": "file k8s-configure-liveness-readiness-startup-probes.md; pinned to commit 0efa660f0f281d34ef268eb54c2d8bd5d333a4dd"
+    },
+    {
+      "source_id": "k8s-assign-memory-resource",
+      "use": "retrieval",
+      "name": "Kubernetes documentation: assign-memory-resource",
+      "url": "https://raw.githubusercontent.com/kubernetes/website/0efa660f0f281d34ef268eb54c2d8bd5d333a4dd/content/en/docs/tasks/configure-pod-container/assign-memory-resource.md",
+      "licence": "CC-BY-4.0",
+      "attribution": "Copyright The Kubernetes Authors, CC BY 4.0",
+      "checked_on": "2026-12-27",
+      "note": "file k8s-assign-memory-resource.md; pinned to commit 0efa660f0f281d34ef268eb54c2d8bd5d333a4dd"
+    },
+    {
+      "source_id": "k8s-configure-service-account",
+      "use": "retrieval",
+      "name": "Kubernetes documentation: configure-service-account",
+      "url": "https://raw.githubusercontent.com/kubernetes/website/0efa660f0f281d34ef268eb54c2d8bd5d333a4dd/content/en/docs/tasks/configure-pod-container/configure-service-account.md",
+      "licence": "CC-BY-4.0",
+      "attribution": "Copyright The Kubernetes Authors, CC BY 4.0",
+      "checked_on": "2026-12-27",
+      "note": "file k8s-configure-service-account.md; pinned to commit 0efa660f0f281d34ef268eb54c2d8bd5d333a4dd"
+    },
+    {
+      "source_id": "k8s-define-environment-variable-container",
+      "use": "retrieval",
+      "name": "Kubernetes documentation: define-environment-variable-container",
+      "url": "https://raw.githubusercontent.com/kubernetes/website/0efa660f0f281d34ef268eb54c2d8bd5d333a4dd/content/en/docs/tasks/inject-data-application/define-environment-variable-container.md",
+      "licence": "CC-BY-4.0",
+      "attribution": "Copyright The Kubernetes Authors, CC BY 4.0",
+      "checked_on": "2026-12-27",
+      "note": "file k8s-define-environment-variable-container.md; pinned to commit 0efa660f0f281d34ef268eb54c2d8bd5d333a4dd"
+    },
+    {
+      "source_id": "k8s-assign-pods-nodes",
+      "use": "retrieval",
+      "name": "Kubernetes documentation: assign-pods-nodes",
+      "url": "https://raw.githubusercontent.com/kubernetes/website/0efa660f0f281d34ef268eb54c2d8bd5d333a4dd/content/en/docs/tasks/configure-pod-container/assign-pods-nodes.md",
+      "licence": "CC-BY-4.0",
+      "attribution": "Copyright The Kubernetes Authors, CC BY 4.0",
+      "checked_on": "2026-12-27",
+      "note": "file k8s-assign-pods-nodes.md; pinned to commit 0efa660f0f281d34ef268eb54c2d8bd5d333a4dd"
+    },
+    {
+      "source_id": "runbook-container-restarts",
+      "use": "retrieval",
+      "name": "School runbook: container-restarts",
+      "url": "school-written",
+      "licence": "school-written",
+      "attribution": "School of DevOps and AI",
+      "checked_on": "2026-12-27",
+      "note": "file runbook-container-restarts.md; school-written, status draft"
+    },
+    {
+      "source_id": "runbook-image-pull",
+      "use": "retrieval",
+      "name": "School runbook: image-pull",
+      "url": "school-written",
+      "licence": "school-written",
+      "attribution": "School of DevOps and AI",
+      "checked_on": "2026-12-27",
+      "note": "file runbook-image-pull.md; school-written, status draft"
+    },
+    {
+      "source_id": "runbook-pod-pending",
+      "use": "retrieval",
+      "name": "School runbook: pod-pending",
+      "url": "school-written",
+      "licence": "school-written",
+      "attribution": "School of DevOps and AI",
+      "checked_on": "2026-12-27",
+      "note": "file runbook-pod-pending.md; school-written, status draft"
+    },
+    {
+      "source_id": "runbook-service-no-endpoints",
+      "use": "retrieval",
+      "name": "School runbook: service-no-endpoints",
+      "url": "school-written",
+      "licence": "school-written",
+      "attribution": "School of DevOps and AI",
+      "checked_on": "2026-12-27",
+      "note": "file runbook-service-no-endpoints.md; school-written, status draft"
+    }
+  ]
+}

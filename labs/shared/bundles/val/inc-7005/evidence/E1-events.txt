@@ -1,0 +1,17 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+56s         Normal    Created             pod/tracking-api-77b77cd7f4-txsqs     Container created
+56s         Normal    Started             pod/tracking-api-77b77cd7f4-txsqs     Container started
+56s         Normal    Created             pod/label-printer-544c9ccc69-b7mr8    Container created
+56s         Normal    Started             pod/label-printer-544c9ccc69-b7mr8    Container started
+56s         Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-b7mr8
+56s         Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+56s         Normal    Pulled              pod/label-printer-544c9ccc69-b7mr8    Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+56s         Normal    Scheduled           pod/tracking-api-77b77cd7f4-txsqs     Successfully assigned quayside/tracking-api-77b77cd7f4-txsqs to ft-seed-control-plane
+56s         Normal    Scheduled           pod/label-printer-544c9ccc69-b7mr8    Successfully assigned quayside/label-printer-544c9ccc69-b7mr8 to ft-seed-control-plane
+56s         Normal    Pulled              pod/tracking-api-77b77cd7f4-txsqs     Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+56s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-77b77cd7f4 from 0 to 1
+56s         Normal    SuccessfulCreate    replicaset/tracking-api-77b77cd7f4    Created pod: tracking-api-77b77cd7f4-txsqs
+50s         Warning   Unhealthy           pod/tracking-api-77b77cd7f4-txsqs     Readiness probe failed: Get "http://10.244.0.18:8080/healthz": dial tcp 10.244.0.18:8080: connect: connection refused
+45s         Warning   FailedScheduling    pod/tracking-api-c46c7b85b-9w9b5      0/1 nodes are available: 1 node(s) didn't match Pod's node affinity/selector. preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+45s         Normal    SuccessfulCreate    replicaset/tracking-api-c46c7b85b     Created pod: tracking-api-c46c7b85b-9w9b5
+45s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-c46c7b85b from 0 to 1

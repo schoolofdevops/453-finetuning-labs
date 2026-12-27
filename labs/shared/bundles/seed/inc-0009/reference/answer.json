@@ -1,0 +1,30 @@
+{
+  "schema": "reference/1",
+  "answer": {
+    "schema": "answer/1",
+    "verdict": "diagnosed",
+    "cause_code": "storage.claim-not-found",
+    "component": { "kind": "Deployment", "name": "tracking-api", "namespace": "quayside" },
+    "evidence_ids": ["E1", "E2"],
+    "confidence": "high",
+    "unknowns": [],
+    "next_check": "List the storage claims in the namespace and look for label-archive: kubectl -n quayside get persistentvolumeclaims"
+  },
+  "acceptable": [],
+  "decisive_ids": ["E1", "E2"],
+  "supporting_ids": ["E4"],
+  "claims": [
+    {
+      "claim": "The new Pod cannot be scheduled because the storage claim it mounts does not exist.",
+      "evidence": [ { "id": "E1", "contains": "persistentvolumeclaim \"label-archive\" not found" } ]
+    },
+    {
+      "claim": "The Pod mounts a volume from the claim label-archive, and the Deployment is where that is set.",
+      "evidence": [ { "id": "E2", "contains": "ClaimName:  label-archive" }, { "id": "E4", "contains": "claimName: label-archive" } ]
+    },
+    {
+      "claim": "The Pod is Pending: no container has started.",
+      "evidence": [ { "id": "E2", "contains": "Status:           Pending" } ]
+    }
+  ]
+}

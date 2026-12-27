@@ -1,0 +1,51 @@
+{
+  "schema": "base-decision/1",
+  "candidates": [
+    {
+      "key": "base",
+      "licence": "Apache-2.0",
+      "parameters": "1.7B on the card; 2,031,739,904 by the Hub's count",
+      "context_length": "32,768 tokens",
+      "intended_use": "general chat and reasoning, with a thinking mode that can be switched off",
+      "template_marker": "<|im_start|>",
+      "acceptable_answers": 3,
+      "seconds_total": 3.5
+    },
+    {
+      "key": "base-small",
+      "licence": "Apache-2.0",
+      "parameters": "0.6B on the card; 751,632,384 by the Hub's count",
+      "context_length": "32,768 tokens",
+      "intended_use": "general chat and reasoning, with a thinking mode that can be switched off",
+      "template_marker": "<|im_start|>",
+      "acceptable_answers": 3,
+      "seconds_total": 1.5
+    },
+    {
+      "key": "base-alt",
+      "licence": "MIT",
+      "parameters": "3.8B on the card; 3,836,021,760 by the Hub's count",
+      "context_length": "128K tokens",
+      "intended_use": "commercial and research use where memory and compute are limited, and waiting time matters",
+      "template_marker": "<|user|>",
+      "acceptable_answers": 2,
+      "seconds_total": 7.0
+    }
+  ],
+  "constraints": {
+    "hardware": "A 16 GB laptop with no GPU must serve it, and a free 16 GB notebook GPU must train it in 4-bit.",
+    "latency": "One incident answered in under a minute on four CPU threads.",
+    "privacy": "Incident evidence stays inside the company: open weights, served locally, no hosted API.",
+    "licence": "The licence must allow commercial use and publishing a fine-tuned derivative."
+  },
+  "chosen": {
+    "key": "base",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "reasons": [
+      "It named the right variable where the evidence held a misleading one; the other two did not.",
+      "It answers in seconds on a CPU; the second-vendor candidate is several times slower.",
+      "Apache-2.0 allows the planned use.",
+      "Its wrong answer on the symptoms-only prompt is the behaviour fine-tuning is meant to change."
+    ]
+  }
+}

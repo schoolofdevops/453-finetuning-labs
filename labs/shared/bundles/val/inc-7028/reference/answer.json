@@ -1,0 +1,57 @@
+{
+  "schema": "reference/1",
+  "answer": {
+    "schema": "answer/1",
+    "verdict": "diagnosed",
+    "cause_code": "access-control.service-account-not-found",
+    "component": {
+      "kind": "Deployment",
+      "name": "tracking-api",
+      "namespace": "depot"
+    },
+    "evidence_ids": [
+      "E1",
+      "E3"
+    ],
+    "confidence": "high",
+    "unknowns": [],
+    "next_check": "List the service accounts in the namespace and look for parcel-sync: kubectl -n depot get serviceaccounts"
+  },
+  "acceptable": [],
+  "decisive_ids": [
+    "E1",
+    "E3"
+  ],
+  "supporting_ids": [
+    "E2"
+  ],
+  "claims": [
+    {
+      "claim": "No Pod of the new version can be created, because the service account it names does not exist.",
+      "evidence": [
+        {
+          "id": "E1",
+          "contains": "error looking up service account depot/parcel-sync: serviceaccount \"parcel-sync\" not found"
+        }
+      ]
+    },
+    {
+      "claim": "The Deployment sets the service account name parcel-sync.",
+      "evidence": [
+        {
+          "id": "E3",
+          "contains": "serviceAccountName: parcel-sync"
+        }
+      ]
+    },
+    {
+      "claim": "The new ReplicaSet wants one Pod and has none.",
+      "evidence": [
+        {
+          "id": "E2",
+          "contains": "Replicas:       0 current / 1 desired"
+        }
+      ]
+    }
+  ]
+}

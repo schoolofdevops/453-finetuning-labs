@@ -1,0 +1,58 @@
+{
+  "checks": [
+    {
+      "id": "m8-opt-sketch",
+      "describe": "Your sketch in the work folder follows the schema and lists at least two negative cases",
+      "run": "cd labs && uv run ft check m8/work >/dev/null 2>&1; echo \"exit=$?\"; jq -r '.schema, (.negative_cases | length)' m8/work/my-data.json",
+      "assert": {
+        "matches": "^exit=0\\s+my-data/1\\s+([2-9]|[1-9][0-9])\\s*$"
+      },
+      "hint": "Fill in every field of m8/starter/my-data.json, copy it to m8/work/my-data.json and run: uv run ft check m8/work"
+    },
+    {
+      "id": "m8-opt-template-refused",
+      "describe": "The empty template is not a sketch, and the completed example is",
+      "run": "cd labs && d=$(mktemp -d) && cp m8/supplied/my-data-empty.json $d/my-data.json && uv run ft check $d >/dev/null 2>&1; echo \"empty=$?\"; cp m8/solution/my-data.json $d/my-data.json && uv run ft check $d >/dev/null 2>&1; echo \"solution=$?\"",
+      "assert": {
+        "matches": "empty=1\\s+solution=0\\s*$"
+      },
+      "hint": "Restore m8/supplied/my-data-empty.json and m8/solution/my-data.json from the repository."
+    },
+    {
+      "id": "m8-opt-wording-check",
+      "describe": "A rewording that invents a name and an evidence ID is refused; one that only changes words is accepted",
+      "run": "cd labs && uv run ft data reword-check m8/supplied/reworded-invented.json --bundle inc-0001 >/dev/null 2>&1; echo \"invented=$?\"; uv run ft data reword-check m8/supplied/reworded-good.json --bundle inc-0001 >/dev/null 2>&1; echo \"good=$?\"",
+      "assert": {
+        "matches": "^invented=1\\s+good=0\\s*$"
+      },
+      "hint": "Restore m8/supplied/reworded-invented.json and m8/supplied/reworded-good.json from the repository."
+    },
+    {
+      "id": "m8-opt-lengths",
+      "describe": "If you measured lengths: your file has one valid record for each training record and every record has its token counts",
+      "run": "cd labs && [ -f m8/work/lengths.jsonl ] || { echo 'skipped: no lengths file'; exit 0; }; jq -s 'length, ([.[].meta.tokens_in | select(. == null)] | length), ([.[].meta.tokens_out | select(. == null)] | length)' m8/work/lengths.jsonl | paste -sd' ' -",
+      "assert": {
+        "matches": "^(skipped: no lengths file|19 0 0)\\s*$"
+      },
+      "hint": "Run: uv run ft serve, then uv run ft data lengths m8/work/v1/train.jsonl --write m8/work/lengths.jsonl, then uv run ft serve --stop"
+    },
+    {
+      "id": "m8-opt-reworded-file",
+      "describe": "If you asked the model to reword: the file follows its schema (what the model wrote is not checked)",
+      "run": "cd labs && [ -f m8/work/reworded.json ] || { echo 'skipped: no reworded file'; exit 0; }; jq -r '.schema' m8/work/reworded.json",
+      "assert": {
+        "matches": "^(skipped: no reworded file|reworded/1)\\s*$"
+      },
+      "hint": "Run: uv run ft data reword --bundle inc-0001 --out m8/work/reworded.json while the server is running."
+    },
+    {
+      "id": "m8-opt-port-free",
+      "describe": "Nothing listens on the model's port",
+      "run": "cd labs && lsof -i :8453 >/dev/null 2>&1; echo \"port=$?\"",
+      "assert": {
+        "matches": "^port=1\\s*$"
+      },
+      "hint": "Run: uv run ft serve --stop"
+    }
+  ]
+}

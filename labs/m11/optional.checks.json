@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "id": "m11-opt-bf16",
+      "describe": "The session also holds a bf16 load and a bf16 answer",
+      "run": "cd labs && jq -r '[([.loads[] | select(.precision == \"bf16\" and .after.allocated_gb > 0)] | length), ([.answers[] | select(.precision == \"bf16\" and .tokens_out > 0)] | length)] | @tsv' m11/work/report/gpu-session.json",
+      "assert": {
+        "matches": "^[1-9]\\d*\\s+[1-9]\\d*\\s*$"
+      },
+      "hint": "In the same GPU session run: ft gpu load --precision bf16 --module m11, then ft gpu ask --precision bf16 --module m11, and download the file again."
+    },
+    {
+      "id": "m11-opt-same-prompt",
+      "describe": "The 4-bit and 16-bit answers were given the same prompt: the same number of input tokens (a count, never a speed)",
+      "run": "cd labs && jq -r '[.answers[] | select(.precision == \"nf4\") | .tokens_in] as $a | [.answers[] | select(.precision == \"bf16\") | .tokens_in] as $b | if ($a | length) > 0 and ($b | length) > 0 and $a[0] == $b[0] then \"same\" else \"different\" end' m11/work/report/gpu-session.json",
+      "assert": {
+        "matches": "^same\\s*$"
+      },
+      "hint": "Run both ft gpu ask commands on the same bundle (inc-0001) in the same session, then download the file again."
+    }
+  ]
+}

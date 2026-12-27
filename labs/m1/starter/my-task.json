@@ -1,0 +1,10 @@
+{
+  "schema": "task-statement/1",
+  "task": "TODO: one sentence that names the job you want a model to do",
+  "input_example": "TODO: one real input, shortened",
+  "output_wanted": "TODO: the output you want for that input",
+  "prompt_tried": "TODO: what a prompt gave you, or: not tried yet",
+  "gap": "TODO: behaviour, facts, both or unsure",
+  "why_prompting_is_not_enough": "TODO: what a prompt alone cannot fix here",
+  "how_you_would_check": "TODO: how you would tell a right answer from a wrong one"
+}

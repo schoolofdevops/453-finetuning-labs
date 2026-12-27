@@ -1,0 +1,14 @@
+{
+  "schema": "conversation/1",
+  "id": "p3-mixed",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are an assistant for on-call engineers. Use only the evidence you are given."
+    },
+    {
+      "role": "user",
+      "content": "Evidence:\nEvents:\n  Warning  Unhealthy  pod/tracking-api-6d4f9c7b8-x2k4q  Readiness probe failed: Get \"http://10.244.0.6:8080/healthz\": dial tcp 10.244.0.6:8080: connect: connection refused\n  Warning  BackOff    pod/tracking-api-6d4f9c7b8-x2k4q  Back-off restarting failed container tracking-api\nPod status:\n  State:          Waiting\n    Reason:       CrashLoopBackOff\n  Last State:     Terminated\n    Exit Code:    1\n  Restart Count:  4\nService log:\n  INFO tracking-api starting tracking-api version 2.4.1\n  INFO tracking-api loading configuration from environment\n  ERROR tracking-api configuration error: required environment variable TRACKING_DB_URL is not set\n  ERROR tracking-api startup aborted\nDeployment manifest, environment:\n  - name: PORT\n    value: \"8080\"\n  - name: TRACKING_DATABASE_URL\n    value: postgres://tracking@parcel-db.quayside.svc:5432/parcels\n\nIn two sentences: what is the root cause, and what one change repairs it?"
+    }
+  ]
+}

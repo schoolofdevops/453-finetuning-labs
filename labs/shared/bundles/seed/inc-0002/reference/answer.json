@@ -1,0 +1,30 @@
+{
+  "schema": "reference/1",
+  "answer": {
+    "schema": "answer/1",
+    "verdict": "healthy",
+    "cause_code": null,
+    "component": null,
+    "evidence_ids": ["E2", "E3"],
+    "confidence": "high",
+    "unknowns": [],
+    "next_check": "Confirm that the Pods are still ready and have not restarted: kubectl -n quayside get pods"
+  },
+  "acceptable": [],
+  "decisive_ids": ["E2", "E3"],
+  "supporting_ids": ["E1", "E4"],
+  "claims": [
+    {
+      "claim": "The tracking-api container is running, is ready and has never restarted.",
+      "evidence": [ { "id": "E2", "contains": "Restart Count:  0" }, { "id": "E2", "contains": "Ready:          True" } ]
+    },
+    {
+      "claim": "The service finished its startup: it reached label-printer and is listening.",
+      "evidence": [ { "id": "E3", "contains": "label-printer is reachable" }, { "id": "E3", "contains": "listening on port 8080" } ]
+    },
+    {
+      "claim": "The warnings are from the first seconds after the two services started together, and none repeats.",
+      "evidence": [ { "id": "E1", "contains": "Readiness probe failed" }, { "id": "E3", "contains": "check 3 of 10 failed" } ]
+    }
+  ]
+}

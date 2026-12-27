@@ -1,0 +1,30 @@
+{
+  "schema": "reference/1",
+  "answer": {
+    "schema": "answer/1",
+    "verdict": "diagnosed",
+    "cause_code": "access-control.service-account-not-found",
+    "component": { "kind": "Deployment", "name": "tracking-api", "namespace": "quayside" },
+    "evidence_ids": ["E1", "E3"],
+    "confidence": "high",
+    "unknowns": [],
+    "next_check": "List the service accounts in the namespace and look for tracking-api: kubectl -n quayside get serviceaccounts"
+  },
+  "acceptable": [],
+  "decisive_ids": ["E1", "E3"],
+  "supporting_ids": ["E2"],
+  "claims": [
+    {
+      "claim": "No Pod of the new version can be created, because the service account it names does not exist.",
+      "evidence": [ { "id": "E1", "contains": "error looking up service account quayside/tracking-api: serviceaccount \"tracking-api\" not found" } ]
+    },
+    {
+      "claim": "The Deployment sets the service account name tracking-api.",
+      "evidence": [ { "id": "E3", "contains": "serviceAccountName: tracking-api" } ]
+    },
+    {
+      "claim": "The new ReplicaSet wants one Pod and has none; the old one, which uses the default service account, still runs its Pod.",
+      "evidence": [ { "id": "E2", "contains": "Replicas:       0 current / 1 desired" }, { "id": "E2", "contains": "Service Account:  default" }, { "id": "E2", "contains": "Replicas:       1 current / 1 desired" } ]
+    }
+  ]
+}

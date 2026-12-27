@@ -1,0 +1,10 @@
+{
+  "schema": "my-labels/1",
+  "task": "Sort support tickets by urgency",
+  "input": "The ticket text and the customer's plan, with names and card numbers removed",
+  "target": "One word: urgent, normal or low",
+  "label_source": "from-expert",
+  "why_you_trust_it": "Two senior agents label each ticket without seeing each other's label, and a third settles a disagreement",
+  "secrets": "Customers paste API keys and card numbers into tickets; one rule for each, run before a ticket is stored, and a scan of the stored file",
+  "risk": "The agents may label by the customer's tone, not by the real impact"
+}

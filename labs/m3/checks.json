@@ -1,0 +1,85 @@
+{
+  "checks": [
+    {
+      "id": "m3-pins",
+      "describe": "The pinned settings load and three candidate models are listed",
+      "run": "cd labs && out=$(uv run ft pins --module m3); echo \"exit=$?\"; printf '%s\\n' \"$out\" | grep -c '^model '",
+      "assert": {
+        "matches": "exit=0\\s+3\\s*$"
+      },
+      "hint": "Run: uv run ft pins --module m3 from labs/. It must list three lines that start with 'model '."
+    },
+    {
+      "id": "m3-model-files",
+      "describe": "The three model files are present and match their checksums",
+      "run": "cd labs && bash tools/fetch-model.sh base >/dev/null && bash tools/fetch-model.sh base-small >/dev/null && bash tools/fetch-model.sh base-alt >/dev/null && echo \"model files ok\"",
+      "assert": {
+        "contains": "model files ok"
+      },
+      "hint": "Run bash m3/setup.sh from labs/. It downloads and verifies the three model files."
+    },
+    {
+      "id": "m3-kit-tests",
+      "describe": "The toolkit's own tests pass",
+      "run": "cd labs && uv run python -m unittest discover -s project/tests 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^OK$"
+      },
+      "hint": "Run: uv run python -m unittest discover -s project/tests and read the first failure."
+    },
+    {
+      "id": "m3-send-tests",
+      "describe": "The send() tests pass on the completed file and fail on the untouched stub",
+      "run": "cd labs && BAKEOFF=m3/solution/bakeoff.py uv run python -m unittest m3/starter/test_bakeoff.py 2>&1 | tail -n 1; BAKEOFF=m3/supplied/bakeoff-stub.py uv run python -m unittest m3/starter/test_bakeoff.py 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^OK\\s+FAILED"
+      },
+      "hint": "m3/solution/bakeoff.py, m3/supplied/bakeoff-stub.py or m3/starter/test_bakeoff.py was changed. Restore them from the repository."
+    },
+    {
+      "id": "m3-templates",
+      "describe": "The three rendered templates were saved and differ by family",
+      "run": "cd labs && grep -q -F '<|im_start|>' m3/work/template-base.txt && grep -q -F '<|user|>' m3/work/template-base-alt.txt && test -s m3/work/template-base-small.txt && echo \"templates ok\"",
+      "assert": {
+        "contains": "templates ok"
+      },
+      "hint": "Run uv run ft template show --model <key> m3/supplied/prompts/p1-cause.json | tee m3/work/template-<key>.txt for each of base, base-small and base-alt."
+    },
+    {
+      "id": "m3-bakeoff",
+      "describe": "Three bake-off files hold four answers each, every one from its own model",
+      "run": "cd labs && uv run python m3/supplied/check-bakeoff.py; echo \"exit=$?\"",
+      "assert": {
+        "matches": "bakeoff ok\\s+exit=0"
+      },
+      "hint": "Serve each model in turn and run: uv run python m3/starter/bakeoff.py <model-key>"
+    },
+    {
+      "id": "m3-unfinished-refused",
+      "describe": "The unfinished decision record is refused with exit 1",
+      "run": "cd labs && d=$(mktemp -d) && cp m3/starter/decision.json \"$d/\" && uv run ft check \"$d\"; echo \"exit=$?\"",
+      "assert": {
+        "contains": "exit=1"
+      },
+      "hint": "m3/starter/decision.json must stay unfinished: edit your copy in m3/work, not the starter. Restore it from the repository."
+    },
+    {
+      "id": "m3-decision",
+      "describe": "The decision record is valid and names the pinned revision of the model it chose",
+      "run": "cd labs && uv run ft check m3/work >/dev/null; echo \"ft_check=$?\"; uv run python m3/supplied/check-decision.py",
+      "assert": {
+        "matches": "ft_check=0\\s+decision ok"
+      },
+      "hint": "Run: uv run ft check m3/work and fill the fields it names. Copy chosen.revision from: uv run ft pins --module m3"
+    },
+    {
+      "id": "m3-server-stopped",
+      "describe": "No model server is left running",
+      "run": "cd labs && uv run ft serve --status",
+      "assert": {
+        "contains": "not running"
+      },
+      "hint": "Stop the server: uv run ft serve --stop"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "annotation/1",
+  "bundle_id": "inc-0003",
+  "verdict": "diagnosed",
+  "symptom": "Requests sent to the tracking-api Service reach nothing, although the Pod is running.",
+  "decisive": [
+    {
+      "id": "E2",
+      "line": "Selector:                 app=tracking"
+    },
+    {
+      "id": "E3",
+      "line": "Labels:           app=tracking-api"
+    }
+  ],
+  "probable_cause": "The Service looks for Pods labelled app=tracking, but the Pod is labelled app=tracking-api, so the Service finds no Pod.",
+  "missing": ""
+}

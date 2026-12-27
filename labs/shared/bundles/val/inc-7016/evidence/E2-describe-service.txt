@@ -1,0 +1,16 @@
+Name:                     tracking-api
+Namespace:                quayside
+Labels:                   <none>
+Annotations:              <none>
+Selector:                 name=tracking-api
+Type:                     ClusterIP
+IP Family Policy:         SingleStack
+IP Families:              IPv4
+IP:                       10.96.17.224
+IPs:                      10.96.17.224
+Port:                     <unset>  80/TCP
+TargetPort:               8080/TCP
+Endpoints:                
+Session Affinity:         None
+Internal Traffic Policy:  Cluster
+Events:                   <none>

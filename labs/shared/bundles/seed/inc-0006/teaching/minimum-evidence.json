@@ -1,0 +1,1 @@
+{ "schema": "minimum-evidence/1", "evidence_ids": ["E2", "E3"], "note": "E2 gives the probe's port. E3 gives the port the service listens on. The mismatch needs both." }

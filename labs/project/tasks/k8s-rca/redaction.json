@@ -1,0 +1,25 @@
+{
+  "schema": "redaction/1",
+  "rules": [
+    {
+      "kind": "password-in-url",
+      "description": "A password written inside an address, between the user name and the host (scheme://user:password@host)",
+      "pattern": "[a-z][a-z0-9+.-]*://[^\\s:/@]+:(?P<secret>[^\\s@/]+)@"
+    },
+    {
+      "kind": "bearer-token",
+      "description": "The token after the word Bearer in an Authorization header",
+      "pattern": "(?i)\\bbearer\\s+(?P<secret>[A-Za-z0-9._~+/=-]{8,})"
+    },
+    {
+      "kind": "secret-assignment",
+      "description": "A value given to a name that ends in password, secret, token or key, written name: value or name=value",
+      "pattern": "(?i)\\b[\\w.-]*(?:password|passwd|secret|token|api[_-]?key)[ \\t]*[:=][ \\t]*(?P<secret>[^\\s\"'&]+)"
+    },
+    {
+      "kind": "secret-env-value",
+      "description": "A Kubernetes environment variable whose name ends in password, secret, token or key, with its value on the next line",
+      "pattern": "(?im)name:[ \\t]*\\S*(?:password|secret|token|api[_-]?key)\\S*[ \\t]*\\n[ \\t]*value:[ \\t]*\"?(?P<secret>[^\\s\"]+)"
+    }
+  ]
+}

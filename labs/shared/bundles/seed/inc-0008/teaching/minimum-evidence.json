@@ -1,0 +1,1 @@
+{ "schema": "minimum-evidence/1", "evidence_ids": ["E2"], "note": "E2 holds both the scheduler's message and the node selector. E4 is needed to name the Deployment as the place to repair." }

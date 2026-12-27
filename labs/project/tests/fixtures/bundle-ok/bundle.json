@@ -1,0 +1,14 @@
+{
+  "schema": "bundle/1",
+  "bundle_id": "inc-0900",
+  "blueprint_id": "bp-900",
+  "task": "demo",
+  "case_type": "fault",
+  "family": "demo-family",
+  "mechanism": "demo.mechanism",
+  "split": "train",
+  "captured": {"tool": "kind", "kubernetes": "v0", "points_s": [120]},
+  "source": "injected",
+  "licence": "CC-BY-4.0",
+  "review": {"status": "draft", "by": null, "on": "2026-01-01"}
+}

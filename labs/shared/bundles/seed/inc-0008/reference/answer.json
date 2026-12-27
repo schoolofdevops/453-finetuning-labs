@@ -1,0 +1,30 @@
+{
+  "schema": "reference/1",
+  "answer": {
+    "schema": "answer/1",
+    "verdict": "diagnosed",
+    "cause_code": "scheduling.node-selector-unsatisfiable",
+    "component": { "kind": "Deployment", "name": "tracking-api", "namespace": "quayside" },
+    "evidence_ids": ["E1", "E2"],
+    "confidence": "high",
+    "unknowns": [],
+    "next_check": "List the nodes with their labels and look for disktype=ssd: kubectl get nodes --show-labels"
+  },
+  "acceptable": [],
+  "decisive_ids": ["E1", "E2"],
+  "supporting_ids": ["E4"],
+  "claims": [
+    {
+      "claim": "The new Pod cannot be placed on any node: the only node does not match the Pod's node selector.",
+      "evidence": [ { "id": "E1", "contains": "0/1 nodes are available: 1 node(s) didn't match Pod's node affinity/selector" } ]
+    },
+    {
+      "claim": "The Pod asks for a node labelled disktype=ssd.",
+      "evidence": [ { "id": "E2", "contains": "Node-Selectors:              disktype=ssd" }, { "id": "E4", "contains": "disktype: ssd" } ]
+    },
+    {
+      "claim": "The Pod is Pending: it was never placed, so no container has started.",
+      "evidence": [ { "id": "E2", "contains": "Status:           Pending" } ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "type": "object",
+  "required": ["schema", "answer", "acceptable", "decisive_ids", "supporting_ids", "claims"],
+  "properties": {
+    "schema": {"const": "reference/1"},
+    "answer": {
+      "type": "object",
+      "required": ["schema", "verdict", "cause_code", "component", "evidence_ids", "confidence", "unknowns", "next_check"],
+      "properties": {
+        "schema": {"const": "answer/1"},
+        "verdict": {"enum": ["diagnosed", "healthy", "insufficient-evidence"]},
+        "cause_code": {"type": ["string", "null"]},
+        "component": {"type": ["object", "null"]},
+        "evidence_ids": {"type": "array", "items": {"type": "string", "pattern": "^E[0-9]+$"}},
+        "confidence": {"enum": ["high", "medium", "low"]},
+        "unknowns": {"type": "array", "items": {"type": "string"}},
+        "next_check": {"type": ["string", "null"]}
+      }
+    },
+    "acceptable": {"type": "array"},
+    "decisive_ids": {"type": "array", "items": {"type": "string", "pattern": "^E[0-9]+$"}},
+    "supporting_ids": {"type": "array", "items": {"type": "string", "pattern": "^E[0-9]+$"}},
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["claim", "evidence"],
+        "properties": {
+          "claim": {"type": "string", "minLength": 1},
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "contains"],
+              "properties": {
+                "id": {"type": "string", "pattern": "^E[0-9]+$"},
+                "contains": {"type": "string", "minLength": 1}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "reference-decisions/1",
+  "fixes": ["prompting", "retrieval", "tool", "classifier", "fine-tuning"],
+  "default_hints": {
+    "prompting": "A prompt changes what the model is told for one answer. Read the example response again: was the model told enough, and is the result good enough?",
+    "retrieval": "Retrieval adds text that was written in advance. Is the gap a fact that is written down somewhere?",
+    "tool": "A tool fetches live data or takes an action. Is live data or an action what is missing here?",
+    "classifier": "A classifier returns one label from a fixed list. Does one label answer this requirement?",
+    "fine-tuning": "Fine-tuning changes how the model behaves. Is the gap behaviour, or something the model was never given?"
+  },
+  "requirements": [
+    {
+      "id": "R1",
+      "title": "Answer questions about the compensation policy",
+      "accepted": ["retrieval"],
+      "also_defensible": {},
+      "reason": "The gap is a fact, and the fact changes every quarter. Retrieval puts the current policy text in front of the model for each question, so a policy update is a document update and not a training run.",
+      "hints": {
+        "fine-tuning": "The policy changes every quarter. What would you have to do to the model each time, and how would you know it had dropped the old rule?",
+        "prompting": "The policy is 40 pages and sits beside other documents. Does all of it belong in every request, or only the part the question is about?",
+        "tool": "A tool fetches live data or takes an action. Is the policy live data, or text that was written in advance and can be looked up?"
+      }
+    },
+    {
+      "id": "R2",
+      "title": "Tell a customer where their parcel is",
+      "accepted": ["tool"],
+      "also_defensible": {},
+      "reason": "The answer is live data held in one system. A tool call asks the tracking service for the status of that parcel. No prompt, document or training run can know where a parcel is right now.",
+      "hints": {
+        "fine-tuning": "Training ended before this parcel was posted. Where is its status stored right now?",
+        "retrieval": "Retrieval searches documents written in advance. Is the status of one parcel today written in any document?",
+        "prompting": "The model answered fluently and the status was invented. What information was it missing, and where is that information stored?"
+      }
+    },
+    {
+      "id": "R3",
+      "title": "Send each incoming message to the right queue",
+      "accepted": ["classifier"],
+      "also_defensible": {
+        "fine-tuning": "A small fine-tuned language model can do this too. It is more to train, serve and pay for than a job with five fixed labels and no generated text needs."
+      },
+      "reason": "The output is one of five fixed labels, 40,000 times a day, in under 50 milliseconds. A small classifier trained on the labelled history does that at far less cost per message than a general language model, and a label is easy to score.",
+      "hints": {
+        "prompting": "The prompt already gets this label right. Which two parts of the requirement does it miss?",
+        "retrieval": "Nothing is missing from what the model knows. Look at the volume and the time limit.",
+        "tool": "A tool fetches live data or takes an action. Here the work is a choice between five labels."
+      }
+    },
+    {
+      "id": "R4",
+      "title": "Draft replies in the house style",
+      "accepted": ["prompting"],
+      "also_defensible": {},
+      "reason": "A prompt with the three rules and two examples already passed the team's check on 50 drafts, and a person reads every draft before it is sent. When a prompt does the job there is nothing left for training to fix, and a rule changes by editing one file.",
+      "hints": {
+        "fine-tuning": "Read what happened when the team tried a prompt. What is left for training to fix?",
+        "retrieval": "The rules fit in a few lines. Is there anything to search for?"
+      }
+    },
+    {
+      "id": "R5",
+      "title": "Give the first read of an incident",
+      "accepted": ["fine-tuning"],
+      "also_defensible": {},
+      "reason": "Every fact needed is in the evidence, and a long prompt with worked examples has been tried. What is missing is behaviour: naming the cause and not the symptom, citing the evidence, holding one format, and saying when the evidence is not enough. Reviewed examples exist to train on and to test against. This is the task the course builds.",
+      "hints": {
+        "prompting": "A long prompt with eight worked examples has already been tried. What did the answers still get wrong?",
+        "retrieval": "Everything needed is already in the evidence given to the model. Is the gap a missing fact, or how the model answers?",
+        "classifier": "The answer has several fields and cites evidence lines. Can one label hold it?"
+      }
+    },
+    {
+      "id": "R6",
+      "title": "Turn drivers' delivery notes into records",
+      "accepted": ["fine-tuning"],
+      "also_defensible": {},
+      "reason": "The behaviour is narrow and known, and the long prompt proves it can be done. The cost comes from sending 20 examples with every one of 60,000 notes. Training on the corrected notes moves those examples out of the prompt and into a small model, and the same corrected notes supply a test set.",
+      "hints": {
+        "prompting": "The long prompt already works. What does the team pay for on every one of the 60,000 notes?",
+        "retrieval": "No fact is missing. Look at what makes the long prompt expensive.",
+        "classifier": "The record has several fields, and some of them are free text. Can one label hold it?"
+      }
+    }
+  ]
+}

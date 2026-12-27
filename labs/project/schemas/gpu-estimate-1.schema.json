@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "required": ["schema", "model", "precision", "estimated_gb", "impl"],
+  "properties": {
+    "schema": {"const": "gpu-estimate/1"},
+    "model": {"type": "string", "minLength": 1},
+    "precision": {"enum": ["bf16", "nf4"]},
+    "estimated_gb": {"type": "number", "minimum": 0},
+    "impl": {"type": ["string", "null"]}
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "reference/1",
+  "answer": {
+    "schema": "answer/1",
+    "verdict": "diagnosed",
+    "cause_code": "storage.claim-not-found",
+    "component": {
+      "kind": "Deployment",
+      "name": "tracking-api",
+      "namespace": "depot"
+    },
+    "evidence_ids": [
+      "E1",
+      "E2",
+      "E4"
+    ],
+    "confidence": "high",
+    "unknowns": [],
+    "next_check": "List the storage claims in the namespace and look for parcel-archive: kubectl -n depot get persistentvolumeclaims"
+  },
+  "acceptable": [],
+  "decisive_ids": [
+    "E1",
+    "E2",
+    "E4"
+  ],
+  "supporting_ids": [],
+  "claims": [
+    {
+      "claim": "The new Pod cannot be scheduled because the storage claim it mounts does not exist.",
+      "evidence": [
+        {
+          "id": "E1",
+          "contains": "persistentvolumeclaim \"parcel-archive\" not found"
+        }
+      ]
+    },
+    {
+      "claim": "The Pod mounts a volume from the claim parcel-archive, and the Deployment is where that is set.",
+      "evidence": [
+        {
+          "id": "E2",
+          "contains": "ClaimName:  parcel-archive"
+        },
+        {
+          "id": "E4",
+          "contains": "claimName: parcel-archive"
+        }
+      ]
+    },
+    {
+      "claim": "The Pod is Pending: no container has started.",
+      "evidence": [
+        {
+          "id": "E2",
+          "contains": "Status:           Pending"
+        }
+      ]
+    }
+  ]
+}

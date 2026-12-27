@@ -1,0 +1,12 @@
+{
+  "schema": "fault/1",
+  "blueprint_id": "bp-011",
+  "mechanism": "dependency.wrong-address",
+  "component": {
+    "kind": "Deployment",
+    "name": "tracking-api",
+    "namespace": "quayside"
+  },
+  "fault": "LABEL_PRINTER_URL points at port 8081. label-printer listens on 8080, so the startup check fails and the service exits.",
+  "repair": "Set LABEL_PRINTER_URL to port 8080 (healthy.yaml)."
+}

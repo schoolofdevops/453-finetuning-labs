@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "required": [
+    "schema",
+    "label"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "classify/1"
+    },
+    "label": {
+      "enum": [
+        "config",
+        "image",
+        "probes",
+        "resources",
+        "scheduling",
+        "service-networking",
+        "storage",
+        "access-control",
+        "dependency",
+        "healthy",
+        "insufficient-evidence"
+      ]
+    }
+  }
+}

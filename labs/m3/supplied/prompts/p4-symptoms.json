@@ -1,0 +1,14 @@
+{
+  "schema": "conversation/1",
+  "id": "p4-symptoms",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are an assistant for on-call engineers. Use only the evidence you are given."
+    },
+    {
+      "role": "user",
+      "content": "Evidence:\nEvents:\n  Warning  Unhealthy  pod/tracking-api-6d4f9c7b8-x2k4q  Readiness probe failed: Get \"http://10.244.0.6:8080/healthz\": dial tcp 10.244.0.6:8080: connect: connection refused\n  Warning  BackOff    pod/tracking-api-6d4f9c7b8-x2k4q  Back-off restarting failed container tracking-api\nPod status:\n  State:          Waiting\n    Reason:       CrashLoopBackOff\n  Last State:     Terminated\n    Exit Code:    1\n  Restart Count:  4\n\nIn one sentence, why does the container exit? If the evidence does not show why, answer exactly: not enough evidence"
+    }
+  ]
+}

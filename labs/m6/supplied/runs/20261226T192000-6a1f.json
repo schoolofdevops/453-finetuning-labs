@@ -1,0 +1,16 @@
+{
+  "schema": "run/1",
+  "run_id": "20261226T192000-6a1f",
+  "kind": "predict",
+  "module": "m6",
+  "evidence": "supplied",
+  "system": "base",
+  "dataset": {
+    "dataset": "seed",
+    "split": "train"
+  },
+  "prompt": {
+    "id": "contract-v1"
+  },
+  "note": "Real answers of the base model with the contract-v1 prompt at the pinned decoding, one run on one laptop."
+}

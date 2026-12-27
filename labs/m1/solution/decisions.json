@@ -1,0 +1,11 @@
+{
+  "schema": "decisions/1",
+  "decisions": [
+    { "id": "R1", "fix": "retrieval", "reason": "The policy is a fact that changes every quarter, so look it up for each question." },
+    { "id": "R2", "fix": "tool", "reason": "The status is live data that only the tracking service holds." },
+    { "id": "R3", "fix": "classifier", "reason": "One of five labels at high volume needs a small, fast, cheap model." },
+    { "id": "R4", "fix": "prompting", "reason": "The prompt with rules and examples already passed the check on 50 drafts." },
+    { "id": "R5", "fix": "fine-tuning", "reason": "The facts are in the evidence and the prompt was tried; the behaviour is what is missing." },
+    { "id": "R6", "fix": "fine-tuning", "reason": "The long prompt works but costs too much at this volume, and corrected examples exist." }
+  ]
+}

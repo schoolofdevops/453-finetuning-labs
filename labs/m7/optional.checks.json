@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "id": "m7-opt-sketch-schema",
+      "describe": "The sketch in your work folder follows the schema and names one of the four label sources",
+      "run": "cd labs && uv run ft check m7/work >/dev/null 2>&1; echo \"exit=$?\"; jq -r '.schema, .label_source' m7/work/my-labels.json",
+      "assert": {
+        "matches": "^exit=0\\s+my-labels/1\\s+(by-construction|by-execution|from-records|from-expert)\\s*$"
+      },
+      "hint": "Fill in every field of m7/starter/my-labels.json, copy it to m7/work/my-labels.json and run: uv run ft check m7/work"
+    },
+    {
+      "id": "m7-opt-template-refused",
+      "describe": "The empty template is not a sketch, and the completed example is",
+      "run": "cd labs && d=$(mktemp -d) && cp m7/supplied/my-labels-empty.json $d/my-labels.json && uv run ft check $d >/dev/null 2>&1; echo \"empty=$?\"; cp m7/solution/my-labels.json $d/my-labels.json && uv run ft check $d >/dev/null 2>&1; echo \"solution=$?\"",
+      "assert": {
+        "matches": "empty=1\\s+solution=0\\s*$"
+      },
+      "hint": "Restore m7/supplied/my-labels-empty.json and m7/solution/my-labels.json from the repository."
+    }
+  ]
+}

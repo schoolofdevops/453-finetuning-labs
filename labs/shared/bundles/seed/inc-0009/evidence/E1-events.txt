@@ -1,0 +1,17 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+2m8s        Normal    Scheduled           pod/label-printer-544c9ccc69-wr9lf    Successfully assigned quayside/label-printer-544c9ccc69-wr9lf to ft-seed-control-plane
+2m          Warning   FailedScheduling    pod/tracking-api-7858d58995-7l965     0/1 nodes are available: persistentvolumeclaim "label-archive" not found. not found
+2m8s        Normal    Scheduled           pod/tracking-api-77b77cd7f4-8kbfx     Successfully assigned quayside/tracking-api-77b77cd7f4-8kbfx to ft-seed-control-plane
+2m8s        Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-wr9lf
+2m8s        Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+2m8s        Normal    SuccessfulCreate    replicaset/tracking-api-77b77cd7f4    Created pod: tracking-api-77b77cd7f4-8kbfx
+2m8s        Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-77b77cd7f4 from 0 to 1
+2m7s        Normal    Created             pod/label-printer-544c9ccc69-wr9lf    Container created
+2m7s        Normal    Pulled              pod/tracking-api-77b77cd7f4-8kbfx     Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+2m7s        Normal    Created             pod/tracking-api-77b77cd7f4-8kbfx     Container created
+2m7s        Normal    Pulled              pod/label-printer-544c9ccc69-wr9lf    Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+2m6s        Normal    Started             pod/label-printer-544c9ccc69-wr9lf    Container started
+2m6s        Normal    Started             pod/tracking-api-77b77cd7f4-8kbfx     Container started
+2m5s        Warning   Unhealthy           pod/tracking-api-77b77cd7f4-8kbfx     Readiness probe failed: Get "http://10.244.0.33:8080/healthz": dial tcp 10.244.0.33:8080: connect: connection refused
+2m          Normal    SuccessfulCreate    replicaset/tracking-api-7858d58995    Created pod: tracking-api-7858d58995-7l965
+2m          Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-7858d58995 from 0 to 1

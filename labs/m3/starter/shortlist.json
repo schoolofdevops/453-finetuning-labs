@@ -1,0 +1,26 @@
+{
+  "schema": "shortlist/1",
+  "task": "",
+  "constraints": {
+    "hardware": "",
+    "latency": "",
+    "privacy": "",
+    "licence": ""
+  },
+  "candidates": [
+    {
+      "name": "",
+      "licence": "",
+      "parameters": "",
+      "context_length": "",
+      "why": ""
+    },
+    {
+      "name": "",
+      "licence": "",
+      "parameters": "",
+      "context_length": "",
+      "why": ""
+    }
+  ]
+}

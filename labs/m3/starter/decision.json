@@ -1,0 +1,46 @@
+{
+  "schema": "base-decision/1",
+  "candidates": [
+    {
+      "key": "base",
+      "licence": "",
+      "parameters": "",
+      "context_length": "",
+      "intended_use": "",
+      "template_marker": "",
+      "acceptable_answers": 0,
+      "seconds_total": 0
+    },
+    {
+      "key": "base-small",
+      "licence": "",
+      "parameters": "",
+      "context_length": "",
+      "intended_use": "",
+      "template_marker": "",
+      "acceptable_answers": 0,
+      "seconds_total": 0
+    },
+    {
+      "key": "base-alt",
+      "licence": "",
+      "parameters": "",
+      "context_length": "",
+      "intended_use": "",
+      "template_marker": "",
+      "acceptable_answers": 0,
+      "seconds_total": 0
+    }
+  ],
+  "constraints": {
+    "hardware": "",
+    "latency": "",
+    "privacy": "",
+    "licence": ""
+  },
+  "chosen": {
+    "key": "",
+    "revision": "",
+    "reasons": []
+  }
+}

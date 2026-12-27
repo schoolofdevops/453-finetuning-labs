@@ -1,0 +1,12 @@
+{
+  "schema": "fault/1",
+  "blueprint_id": "bp-002",
+  "mechanism": null,
+  "component": {
+    "kind": "Deployment",
+    "name": "tracking-api",
+    "namespace": "quayside"
+  },
+  "fault": null,
+  "repair": null
+}

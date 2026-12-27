@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "id": "m4-opt-more-incidents",
+      "describe": "Your annotations for inc-0005 and inc-0007 pass the review",
+      "run": "cd labs && for i in 5 7; do uv run python m4/supplied/review.py m4/work/inc-000$i.json >/dev/null 2>&1; echo \"exit=$?\"; done",
+      "assert": {
+        "matches": "exit=0\\s+exit=0\\s*$"
+      },
+      "hint": "Copy m4/starter/annotation.json to m4/work/inc-0005.json (and inc-0007.json), fill it in, then run: uv run python m4/supplied/review.py m4/work/inc-0005.json"
+    },
+    {
+      "id": "m4-opt-my-domain",
+      "describe": "Your domain file exists and is valid",
+      "run": "cd labs && uv run ft check m4/work >/dev/null 2>&1; echo \"ft_check=$?\"; test -f m4/work/my-domain.json && echo \"my-domain present\"",
+      "assert": {
+        "matches": "ft_check=0\\s+my-domain present\\s*$"
+      },
+      "hint": "Copy m4/starter/my-domain.json to m4/work/my-domain.json, fill in every field, then run: uv run ft check m4/work"
+    }
+  ]
+}

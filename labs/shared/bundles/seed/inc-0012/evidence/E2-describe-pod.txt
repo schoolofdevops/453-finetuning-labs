@@ -1,0 +1,73 @@
+Name:             tracking-api-6bddbc5897-75hgs
+Namespace:        quayside
+Priority:         0
+Service Account:  default
+Node:             ft-seed-control-plane/172.18.0.5
+Start Time:       Fri, 25 Dec 2026 12:08:37 +0530
+Labels:           app=tracking-api
+                  pod-template-hash=6bddbc5897
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.43
+IPs:
+  IP:           10.244.0.43
+Controlled By:  ReplicaSet/tracking-api-6bddbc5897
+Containers:
+  tracking-api:
+    Container ID:  containerd://8438121238d9c466a996e79a6e48c4af981df133cea54e31e81a7a33ac9b2fe1
+    Image:         python:3.12-alpine
+    Image ID:      docker.io/library/python@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
+    Port:          8080/TCP
+    Host Port:     0/TCP
+    Command:
+      python
+      /app/tracking.py
+    State:          Waiting
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    2
+      Started:      Fri, 25 Dec 2026 12:10:08 +0530
+      Finished:     Fri, 25 Dec 2026 12:10:08 +0530
+    Ready:          False
+    Restart Count:  4
+    Readiness:      http-get http://:8080/healthz delay=0s timeout=1s period=5s successThreshold=1 failureThreshold=3
+    Environment:
+      PORT:               8080
+      TRACKING_DB_URL:    postgres://tracking@parcel-db.quayside.svc:5432/parcels
+      LABEL_PRINTER_URL:  http://label-printer.quayside.svc:8080
+      DEPENDENCY_CHECK:   enabled
+    Mounts:
+      /app from app (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-nmb87 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  app:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      app-code
+    Optional:  false
+  kube-api-access-nmb87:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                 From               Message
+  ----     ------     ----                ----               -------
+  Normal   Scheduled  2m                  default-scheduler  Successfully assigned quayside/tracking-api-6bddbc5897-75hgs to ft-seed-control-plane
+  Normal   Pulled     31s (x5 over 2m)    kubelet            spec.containers{tracking-api}: Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+  Normal   Created    31s (x5 over 2m)    kubelet            spec.containers{tracking-api}: Container created
+  Normal   Started    30s (x5 over 2m)    kubelet            spec.containers{tracking-api}: Container started
+  Warning  Unhealthy  30s (x6 over 2m)    kubelet            spec.containers{tracking-api}: Readiness probe failed: Get "http://10.244.0.43:8080/healthz": dial tcp 10.244.0.43:8080: connect: connection refused
+  Warning  BackOff    29s (x8 over 118s)  kubelet            spec.containers{tracking-api}: Back-off restarting failed container tracking-api in pod tracking-api-6bddbc5897-75hgs_quayside(13a0428f-5a41-420f-addc-a9f30b72f737)

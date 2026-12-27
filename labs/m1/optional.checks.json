@@ -1,0 +1,31 @@
+{
+  "checks": [
+    {
+      "id": "m1-opt-decisions",
+      "describe": "Your six decisions are all accepted",
+      "run": "cd labs && uv run python m1/review.py m1/work/decisions.json; echo \"exit=$?\"",
+      "assert": {
+        "matches": "6 of 6 accepted[\\s\\S]*exit=0"
+      },
+      "hint": "Run the review on m1/work/decisions.json and change every decision that is not accepted."
+    },
+    {
+      "id": "m1-opt-report",
+      "describe": "The final review is saved as the module report",
+      "run": "cd labs && tail -n 1 m1/work/report/review.txt",
+      "assert": {
+        "contains": "6 of 6 accepted"
+      },
+      "hint": "Save the review once all six are accepted: uv run python m1/review.py m1/work/decisions.json > m1/work/report/review.txt"
+    },
+    {
+      "id": "m1-opt-task",
+      "describe": "Your task statement has every field filled",
+      "run": "cd labs && uv run python m1/review.py m1/work/my-task.json; echo \"exit=$?\"",
+      "assert": {
+        "matches": "Complete\\.[\\s\\S]*exit=0"
+      },
+      "hint": "Replace each TODO in m1/work/my-task.json and set gap to behaviour, facts, both or unsure."
+    }
+  ]
+}

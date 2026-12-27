@@ -1,0 +1,55 @@
+{
+  "schema": "glossary/1",
+  "terms": [
+    {
+      "term": "Pod",
+      "meaning": "",
+      "seen_in": ""
+    },
+    {
+      "term": "container",
+      "meaning": "",
+      "seen_in": ""
+    },
+    {
+      "term": "image",
+      "meaning": "",
+      "seen_in": ""
+    },
+    {
+      "term": "Deployment",
+      "meaning": "",
+      "seen_in": ""
+    },
+    {
+      "term": "environment variable",
+      "meaning": "",
+      "seen_in": ""
+    },
+    {
+      "term": "event",
+      "meaning": "",
+      "seen_in": ""
+    },
+    {
+      "term": "readiness probe",
+      "meaning": "",
+      "seen_in": ""
+    },
+    {
+      "term": "CrashLoopBackOff",
+      "meaning": "",
+      "seen_in": ""
+    },
+    {
+      "term": "Service",
+      "meaning": "",
+      "seen_in": ""
+    },
+    {
+      "term": "label and selector",
+      "meaning": "",
+      "seen_in": ""
+    }
+  ]
+}

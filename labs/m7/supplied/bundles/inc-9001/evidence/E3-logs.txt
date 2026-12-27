@@ -1,0 +1,5 @@
+2026-12-24T18:55:50.462949028Z 2026-12-24 18:55:50,461 INFO tracking-api starting tracking-api version 2.4.1
+2026-12-24T18:55:50.462999528Z 2026-12-24 18:55:50,462 INFO tracking-api loading configuration from environment
+2026-12-24T18:55:50.462990000Z 2026-12-24 18:55:50,462 INFO tracking-api calling label-printer with header Authorization: Bearer EXAMPLE-not-a-real-bearer-token
+2026-12-24T18:55:50.463001945Z 2026-12-24 18:55:50,462 ERROR tracking-api configuration error: required environment variable TRACKING_DB_URL is not set
+2026-12-24T18:55:50.463003737Z 2026-12-24 18:55:50,462 ERROR tracking-api startup aborted

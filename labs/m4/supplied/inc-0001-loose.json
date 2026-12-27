@@ -1,0 +1,18 @@
+{
+  "schema": "annotation/1",
+  "bundle_id": "inc-0001",
+  "verdict": "diagnosed",
+  "symptom": "The tracking-api Pod keeps restarting and is in CrashLoopBackOff.",
+  "decisive": [
+    {
+      "id": "E3",
+      "line": "TRACKING_DB_URL was not set"
+    },
+    {
+      "id": "E4",
+      "line": "- name: TRACKING_DATABASE_URL"
+    }
+  ],
+  "probable_cause": "The service needs a setting called TRACKING_DB_URL, but the Deployment sets it under a different name, TRACKING_DATABASE_URL.",
+  "missing": ""
+}

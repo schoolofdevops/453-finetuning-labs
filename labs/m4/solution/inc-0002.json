@@ -1,0 +1,18 @@
+{
+  "schema": "annotation/1",
+  "bundle_id": "inc-0002",
+  "verdict": "healthy",
+  "symptom": "The Pod showed some warnings in its first seconds, but it is running and ready.",
+  "decisive": [
+    {
+      "id": "E3",
+      "line": "2026-12-25T05:58:54.363742179Z 2026-12-25 05:58:54,363 INFO tracking-api label-printer is reachable"
+    },
+    {
+      "id": "E2",
+      "line": "Restart Count:  0"
+    }
+  ],
+  "probable_cause": "Nothing is wrong. The early warnings came from the service waiting for another service to start.",
+  "missing": ""
+}

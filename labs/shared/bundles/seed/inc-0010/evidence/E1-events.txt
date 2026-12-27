@@ -1,0 +1,17 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+2m20s       Normal    Scheduled           pod/label-printer-544c9ccc69-l2lc7    Successfully assigned quayside/label-printer-544c9ccc69-l2lc7 to ft-seed-control-plane
+2m19s       Normal    Scheduled           pod/tracking-api-6dc859f5cd-nt2xf     Successfully assigned quayside/tracking-api-6dc859f5cd-nt2xf to ft-seed-control-plane
+2m21s       Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-l2lc7
+2m21s       Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+2m20s       Normal    SuccessfulCreate    replicaset/tracking-api-6dc859f5cd    Created pod: tracking-api-6dc859f5cd-nt2xf
+2m20s       Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-6dc859f5cd from 0 to 1
+2m17s       Normal    Pulled              pod/label-printer-544c9ccc69-l2lc7    Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+2m16s       Normal    Created             pod/label-printer-544c9ccc69-l2lc7    Container created
+2m15s       Normal    Started             pod/label-printer-544c9ccc69-l2lc7    Container started
+2m15s       Normal    Pulled              pod/tracking-api-6dc859f5cd-nt2xf     Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+2m14s       Warning   Unhealthy           pod/label-printer-544c9ccc69-l2lc7    Readiness probe failed: Get "http://10.244.0.36:8080/healthz": dial tcp 10.244.0.36:8080: connect: connection refused
+2m14s       Normal    Created             pod/tracking-api-6dc859f5cd-nt2xf     Container created
+2m13s       Normal    Started             pod/tracking-api-6dc859f5cd-nt2xf     Container started
+2m6s        Warning   Unhealthy           pod/tracking-api-6dc859f5cd-nt2xf     Readiness probe failed: Get "http://10.244.0.37:8080/healthz": dial tcp 10.244.0.37:8080: connect: connection refused
+2m          Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-6b5849cf98 from 0 to 1
+38s         Warning   FailedCreate        replicaset/tracking-api-6b5849cf98    Error creating: pods "tracking-api-6b5849cf98-" is forbidden: error looking up service account quayside/tracking-api: serviceaccount "tracking-api" not found

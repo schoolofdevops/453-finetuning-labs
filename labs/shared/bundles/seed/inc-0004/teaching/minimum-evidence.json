@@ -1,0 +1,1 @@
+{ "schema": "minimum-evidence/1", "evidence_ids": ["E2"], "note": "E2 shows the exit code and the restarts, and holds no reason for them. The item that would decide the case, the container's log, is not in the bundle." }

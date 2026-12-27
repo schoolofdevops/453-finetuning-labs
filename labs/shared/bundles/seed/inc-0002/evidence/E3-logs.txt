@@ -1,0 +1,8 @@
+2026-12-25T05:58:48.265917884Z 2026-12-25 05:58:48,265 INFO tracking-api starting tracking-api version 2.4.1
+2026-12-25T05:58:48.265961509Z 2026-12-25 05:58:48,265 INFO tracking-api loading configuration from environment
+2026-12-25T05:58:48.327619968Z 2026-12-25 05:58:48,326 WARNING tracking-api label-printer check 1 of 10 failed: GET http://label-printer.quayside.svc:8080/healthz: <urlopen error [Errno 111] Connection refused>
+2026-12-25T05:58:50.359269219Z 2026-12-25 05:58:50,356 WARNING tracking-api label-printer check 2 of 10 failed: GET http://label-printer.quayside.svc:8080/healthz: <urlopen error [Errno 111] Connection refused>
+2026-12-25T05:58:52.360525678Z 2026-12-25 05:58:52,360 WARNING tracking-api label-printer check 3 of 10 failed: GET http://label-printer.quayside.svc:8080/healthz: <urlopen error [Errno 111] Connection refused>
+2026-12-25T05:58:54.363742179Z 2026-12-25 05:58:54,363 INFO tracking-api label-printer is reachable
+2026-12-25T05:58:54.363789012Z 2026-12-25 05:58:54,363 INFO tracking-api connected to parcel database
+2026-12-25T05:58:54.363935512Z 2026-12-25 05:58:54,363 INFO tracking-api listening on port 8080

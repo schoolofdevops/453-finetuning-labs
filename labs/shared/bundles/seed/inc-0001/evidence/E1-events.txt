@@ -1,0 +1,27 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+2m37s       Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-55696df868 from 0 to 1
+2m37s       Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+2m36s       Normal    SuccessfulCreate    replicaset/tracking-api-55696df868    Created pod: tracking-api-55696df868-drpr8
+2m36s       Warning   FailedScheduling    pod/label-printer-544c9ccc69-nglhc    0/1 nodes are available: 1 node(s) had untolerated taint(s). preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+2m36s       Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-nglhc
+2m36s       Warning   FailedScheduling    pod/tracking-api-55696df868-drpr8     0/1 nodes are available: 1 node(s) had untolerated taint(s). preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+2m24s       Normal    Scheduled           pod/tracking-api-55696df868-drpr8     Successfully assigned quayside/tracking-api-55696df868-drpr8 to ft-seed-control-plane
+2m24s       Normal    Scheduled           pod/label-printer-544c9ccc69-nglhc    Successfully assigned quayside/label-printer-544c9ccc69-nglhc to ft-seed-control-plane
+2m24s       Normal    Pulling             pod/label-printer-544c9ccc69-nglhc    Pulling image "python:3.12-alpine"
+2m23s       Normal    Pulling             pod/tracking-api-55696df868-drpr8     Pulling image "python:3.12-alpine"
+2m7s        Normal    Pulled              pod/label-printer-544c9ccc69-nglhc    Successfully pulled image "python:3.12-alpine" in 16.973s (16.974s including waiting). Image size: 18585591 bytes.
+2m6s        Warning   Unhealthy           pod/label-printer-544c9ccc69-nglhc    Readiness probe failed: Get "http://10.244.0.2:8080/healthz": dial tcp 10.244.0.2:8080: connect: connection refused
+2m6s        Normal    Started             pod/label-printer-544c9ccc69-nglhc    Container started
+2m6s        Normal    Created             pod/label-printer-544c9ccc69-nglhc    Container created
+2m5s        Normal    Pulled              pod/tracking-api-55696df868-drpr8     Successfully pulled image "python:3.12-alpine" in 1.492s (18.378s including waiting). Image size: 18585591 bytes.
+2m5s        Normal    Started             pod/tracking-api-55696df868-drpr8     Container started
+2m5s        Normal    Created             pod/tracking-api-55696df868-drpr8     Container created
+2m4s        Warning   Unhealthy           pod/tracking-api-55696df868-drpr8     Readiness probe failed: Get "http://10.244.0.5:8080/healthz": dial tcp 10.244.0.5:8080: connect: connection refused
+2m          Normal    Scheduled           pod/tracking-api-6c4bfb8b95-795ds     Successfully assigned quayside/tracking-api-6c4bfb8b95-795ds to ft-seed-control-plane
+2m          Normal    SuccessfulCreate    replicaset/tracking-api-6c4bfb8b95    Created pod: tracking-api-6c4bfb8b95-795ds
+2m          Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-6c4bfb8b95 from 0 to 1
+41s         Normal    Pulled              pod/tracking-api-6c4bfb8b95-795ds     Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+41s         Normal    Created             pod/tracking-api-6c4bfb8b95-795ds     Container created
+41s         Normal    Started             pod/tracking-api-6c4bfb8b95-795ds     Container started
+41s         Warning   Unhealthy           pod/tracking-api-6c4bfb8b95-795ds     Readiness probe failed: Get "http://10.244.0.7:8080/healthz": dial tcp 10.244.0.7:8080: connect: connection refused
+40s         Warning   BackOff             pod/tracking-api-6c4bfb8b95-795ds     Back-off restarting failed container tracking-api in pod tracking-api-6c4bfb8b95-795ds_quayside(8dc5e389-9561-4365-b53f-f4af71c48651)

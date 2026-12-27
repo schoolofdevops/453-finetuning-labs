@@ -1,0 +1,67 @@
+{
+  "checks": [
+    {
+      "id": "m4-bundles-valid",
+      "describe": "Every recorded incident passes the bundle check, including inc-0001 to inc-0004",
+      "run": "cd labs && out=$(uv run ft bundle validate); echo \"exit=$?\"; printf '%s\\n' \"$out\" | grep -c -E '^ok +inc-000[1-4] '",
+      "assert": {
+        "matches": "exit=0\\s+4\\s*$"
+      },
+      "hint": "Run: uv run ft bundle validate from labs/. It must print an 'ok' line for inc-0001 to inc-0004 and exit 0. Run bash m4/setup.sh if an incident is missing."
+    },
+    {
+      "id": "m4-viewer-evidence-only",
+      "describe": "The evidence viewer shows the log line and nothing from the reference answer or the teaching notes",
+      "run": "cd labs && out=$( { uv run ft bundle show inc-0001; for i in E1 E2 E3 E4; do uv run ft bundle show inc-0001 --item $i; done; } 2>&1 ); printf '%s\\n' \"$out\" | grep -q 'is not set' && echo \"shows the log line\"; if printf '%s\\n' \"$out\" | grep -q -E 'cause_code|config\\.missing-env-var|reference|teaching'; then echo leak; else echo \"no leak\"; fi",
+      "assert": {
+        "matches": "shows the log line\\s+no leak\\s*$"
+      },
+      "hint": "Run: uv run ft bundle show inc-0001 --item E3. It must print the log with line numbers, including the line that says 'is not set', and nothing about the answer."
+    },
+    {
+      "id": "m4-kit-tests",
+      "describe": "The toolkit's own tests pass",
+      "run": "cd labs && uv run python -m unittest discover -s project/tests 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^OK$"
+      },
+      "hint": "Run: uv run python -m unittest discover -s project/tests and read the first failure."
+    },
+    {
+      "id": "m4-loose-quote-refused",
+      "describe": "A quotation that is reworded, not copied, is refused with exit 1",
+      "run": "cd labs && uv run python m4/supplied/review.py m4/supplied/inc-0001-loose.json >/dev/null 2>&1; echo \"exit=$?\"",
+      "assert": {
+        "contains": "exit=1"
+      },
+      "hint": "m4/supplied/inc-0001-loose.json or m4/supplied/review.py was changed. Restore them from the repository."
+    },
+    {
+      "id": "m4-annotations",
+      "describe": "Your four annotations pass the review",
+      "run": "cd labs && for i in 1 2 3 4; do uv run python m4/supplied/review.py m4/work/inc-000$i.json >/dev/null 2>&1; echo \"exit=$?\"; done",
+      "assert": {
+        "matches": "exit=0\\s+exit=0\\s+exit=0\\s+exit=0\\s*$"
+      },
+      "hint": "Run: uv run python m4/supplied/review.py m4/work/inc-0001.json (then 0002, 0003, 0004) and follow what it prints. Each file must be copied from m4/starter/annotation.json and filled in."
+    },
+    {
+      "id": "m4-solution-agrees",
+      "describe": "Every completed annotation in m4/solution passes the review",
+      "run": "cd labs && n=0; bad=0; for f in m4/solution/inc-*.json; do n=$((n+1)); uv run python m4/supplied/review.py \"$f\" >/dev/null 2>&1 || bad=$((bad+1)); done; echo \"files=$n failed=$bad\"",
+      "assert": {
+        "matches": "files=[1-9][0-9]* failed=0"
+      },
+      "hint": "A file in m4/solution or the recorded incidents was changed. Restore them from the repository."
+    },
+    {
+      "id": "m4-glossary",
+      "describe": "Your work files are valid and the glossary has at least ten terms",
+      "run": "cd labs && uv run ft check m4/work >/dev/null 2>&1; echo \"ft_check=$?\"; uv run python -c \"import json; print('terms=%d' % len(json.load(open('m4/work/glossary.json'))['terms']))\"",
+      "assert": {
+        "matches": "ft_check=0\\s+terms=(1[0-9]|[2-9][0-9]|[0-9]{3,})\\s*$"
+      },
+      "hint": "Copy m4/starter/glossary.json to m4/work/glossary.json, fill in every meaning and seen_in, then run: uv run ft check m4/work"
+    }
+  ]
+}

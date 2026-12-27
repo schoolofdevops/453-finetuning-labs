@@ -1,0 +1,103 @@
+{
+  "checks": [
+    {
+      "id": "m7-kit-tests",
+      "describe": "The toolkit's own tests pass",
+      "run": "cd labs && uv run python -m unittest discover -s project/tests 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^OK$"
+      },
+      "hint": "Run: uv run python -m unittest discover -s project/tests and read the first failure."
+    },
+    {
+      "id": "m7-stub-refused",
+      "describe": "The untouched starter builds a record with no messages and is refused with nothing written; the completed solution builds",
+      "run": "cd labs && d=$(mktemp -d) && uv run ft data build --impl m7/supplied/build-stub.py --bundle inc-0001 --out $d/a.jsonl >/dev/null 2>&1; echo \"stub=$?\"; ls $d | wc -l | tr -d ' '; uv run ft data build --impl m7/solution/build.py --bundle inc-0001 --out $d/b.jsonl >/dev/null 2>&1; echo \"solution=$?\"",
+      "assert": {
+        "matches": "stub=1\\s+0\\s+solution=0\\s*$"
+      },
+      "hint": "A file in m7/solution or m7/supplied was changed. Restore them from the repository. Your own file is m7/starter/build.py."
+    },
+    {
+      "id": "m7-short-input-refused",
+      "describe": "An answer that cites evidence the input left out is refused and the missing ID is named",
+      "run": "cd labs && d=$(mktemp -d) && out=$(uv run ft data build --impl m7/supplied/build-short-input.py --bundle inc-0001 --out $d/a.jsonl 2>&1); code=$?; echo \"$out\" | grep -c 'E4 is not in the input'; echo \"exit=$code\"; ls $d | wc -l | tr -d ' '",
+      "assert": {
+        "matches": "^1\\s+exit=1\\s+0\\s*$"
+      },
+      "hint": "Restore m7/supplied/build-short-input.py from the repository."
+    },
+    {
+      "id": "m7-leak-refused-then-fixed",
+      "describe": "A builder that does not redact is refused and the value is never printed; the completed one is accepted and stores none of the fake values",
+      "run": "cd labs && d=$(mktemp -d) && out=$(uv run ft data build --impl m7/supplied/build-leaky.py --bundle m7/supplied/bundles/inc-9001 --out $d/a.jsonl 2>&1); code=$?; echo \"leaky=$code\"; echo \"$out\" | grep -c EXAMPLE; ls $d | wc -l | tr -d ' '; uv run ft data build --impl m7/solution/build.py --bundle m7/supplied/bundles/inc-9001 --out $d/b.jsonl >/dev/null 2>&1; echo \"solution=$?\"; grep -c EXAMPLE $d/b.jsonl",
+      "assert": {
+        "matches": "leaky=1\\s+0\\s+0\\s+solution=0\\s+0\\s*$"
+      },
+      "hint": "Restore m7/supplied/build-leaky.py, m7/solution/build.py and m7/supplied/bundles/inc-9001 from the repository."
+    },
+    {
+      "id": "m7-solution-equals-kit",
+      "describe": "The completed solution and the kit write byte-identical records: twelve incidents, four kinds of one incident, and the fixture with fake secrets",
+      "run": "cd labs && d=$(mktemp -d) && uv run ft data build --impl m7/solution/build.py --out $d/s12.jsonl >/dev/null && uv run ft data build --out $d/k12.jsonl >/dev/null && cmp $d/s12.jsonl $d/k12.jsonl && echo same-12; K='--bundle inc-0001 --kind classify --kind extract --kind diagnose --kind rca'; uv run ft data build --impl m7/solution/build.py $K --out $d/s4.jsonl >/dev/null && uv run ft data build $K --out $d/k4.jsonl >/dev/null && cmp $d/s4.jsonl $d/k4.jsonl && echo same-4; F='--bundle m7/supplied/bundles/inc-9001'; uv run ft data build --impl m7/solution/build.py $F --out $d/s9.jsonl >/dev/null && uv run ft data build $F --out $d/k9.jsonl >/dev/null && cmp $d/s9.jsonl $d/k9.jsonl && echo same-9001",
+      "assert": {
+        "matches": "same-12\\s+same-4\\s+same-9001\\s*$"
+      },
+      "hint": "Run: uv run ft data build --impl m7/solution/build.py --out /tmp/a.jsonl and the same without --impl, then compare the two files with cmp."
+    },
+    {
+      "id": "m7-your-records",
+      "describe": "Your twelve records are the kit's twelve records",
+      "run": "cd labs && wc -l < m7/work/train.jsonl | tr -d ' '; cmp m7/work/train.jsonl m7/work/kit-train.jsonl && echo same",
+      "assert": {
+        "matches": "^12\\s+same\\s*$"
+      },
+      "hint": "Run: uv run ft data build --impl m7/starter/build.py --out m7/work/train.jsonl and then: uv run ft data build --out m7/work/kit-train.jsonl"
+    },
+    {
+      "id": "m7-your-four-tasks",
+      "describe": "Four records of one incident, in the order classify, extract, diagnose, rca, with the family and the key line right",
+      "run": "cd labs && jq -r '.kind' m7/work/four.jsonl | paste -sd, -; jq -r 'select(.kind==\"classify\") | .messages[2].content | fromjson | .label' m7/work/four.jsonl; jq -r 'select(.kind==\"extract\") | .messages[2].content | fromjson | .evidence_id' m7/work/four.jsonl",
+      "assert": {
+        "matches": "^classify,extract,diagnose,rca\\s+config\\s+E3\\s*$"
+      },
+      "hint": "Write the classify and extract targets in m7/starter/build.py, then run the four-kind build again."
+    },
+    {
+      "id": "m7-response-valid",
+      "describe": "The response in your record passes the contract",
+      "run": "cd labs && uv run ft contract validate m7/work/my-answer.json --bundle inc-0001 >/dev/null 2>&1; echo \"exit=$?\"; jq -r '.cause_code' m7/work/my-answer.json",
+      "assert": {
+        "matches": "^exit=0\\s+config\\.missing-env-var\\s*$"
+      },
+      "hint": "Run: jq -r '.messages[2].content' m7/work/my-inc-0001.jsonl > m7/work/my-answer.json and then: uv run ft contract validate m7/work/my-answer.json --bundle inc-0001"
+    },
+    {
+      "id": "m7-redacted",
+      "describe": "The record built from the fixture holds four kinds of marker and none of the fake values",
+      "run": "cd labs && grep -o '\\[REDACTED:[a-z-]*\\]' m7/work/my-inc-9001.jsonl | sort -u | wc -l | tr -d ' '; grep -c EXAMPLE m7/work/my-inc-9001.jsonl",
+      "assert": {
+        "matches": "^4\\s+0\\s*$"
+      },
+      "hint": "Write redact_text in m7/starter/build.py, then run: uv run ft data build --impl m7/starter/build.py --bundle m7/supplied/bundles/inc-9001 --out m7/work/my-inc-9001.jsonl"
+    },
+    {
+      "id": "m7-no-teaching-text",
+      "describe": "No record holds the first sentence of a bundle's teaching explanation",
+      "run": "cd labs && n=0; for d in shared/bundles/seed/inc-*; do s=$(sed -n 3p $d/teaching/explanation.md | cut -c1-60); [ -n \"$s\" ] && grep -qF \"$s\" m7/work/train.jsonl && n=$((n+1)); done; echo \"teaching-found=$n\"",
+      "assert": {
+        "contains": "teaching-found=0"
+      },
+      "hint": "A record must be built from evidence/ and reference/answer.json only. Remove whatever reads teaching/."
+    },
+    {
+      "id": "m7-work-valid",
+      "describe": "Your work files are valid",
+      "run": "cd labs && uv run ft check m7/work >/dev/null 2>&1; echo \"exit=$?\"",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Run: uv run ft check m7/work and fix the file it names."
+    }
+  ]
+}

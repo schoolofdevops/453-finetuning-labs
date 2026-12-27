@@ -1,0 +1,12 @@
+{
+  "schema": "fault/1",
+  "blueprint_id": "bp-005",
+  "mechanism": "image.tag-not-found",
+  "component": {
+    "kind": "Deployment",
+    "name": "tracking-api",
+    "namespace": "quayside"
+  },
+  "fault": "The image tag is misspelt as python:3.12-alpne. The image cannot be pulled.",
+  "repair": "Correct the tag to python:3.12-alpine (healthy.yaml)."
+}

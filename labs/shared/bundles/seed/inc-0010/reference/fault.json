@@ -1,0 +1,12 @@
+{
+  "schema": "fault/1",
+  "blueprint_id": "bp-010",
+  "mechanism": "access-control.service-account-not-found",
+  "component": {
+    "kind": "Deployment",
+    "name": "tracking-api",
+    "namespace": "quayside"
+  },
+  "fault": "The Deployment names the ServiceAccount tracking-api, which does not exist. No Pod can be created.",
+  "repair": "Set serviceAccountName back to default (healthy.yaml). Removing the field is not enough: the API keeps the old name in the deprecated serviceAccount field."
+}

@@ -1,0 +1,73 @@
+Name:             tracking-api-6f8ddffbf7-zlgrd
+Namespace:        quayside
+Priority:         0
+Service Account:  default
+Node:             ft-seed-control-plane/172.18.0.5
+Start Time:       Fri, 25 Dec 2026 12:05:38 +0530
+Labels:           app=tracking-api
+                  pod-template-hash=6f8ddffbf7
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.40
+IPs:
+  IP:           10.244.0.40
+Controlled By:  ReplicaSet/tracking-api-6f8ddffbf7
+Containers:
+  tracking-api:
+    Container ID:  containerd://57bba874b8c166686f8c58b4c80eabbed3adbb926eae471745621f57556e1e38
+    Image:         python:3.12-alpine
+    Image ID:      docker.io/library/python@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
+    Port:          8080/TCP
+    Host Port:     0/TCP
+    Command:
+      python
+      /app/tracking_api.py
+    State:          Running
+      Started:      Fri, 25 Dec 2026 12:07:38 +0530
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    1
+      Started:      Fri, 25 Dec 2026 12:06:32 +0530
+      Finished:     Fri, 25 Dec 2026 12:07:24 +0530
+    Ready:          False
+    Restart Count:  2
+    Readiness:      http-get http://:8080/healthz delay=0s timeout=1s period=5s successThreshold=1 failureThreshold=3
+    Environment:
+      PORT:               8080
+      TRACKING_DB_URL:    postgres://tracking@parcel-db.quayside.svc:5432/parcels
+      LABEL_PRINTER_URL:  http://label-printer.quayside.svc:8081
+      DEPENDENCY_CHECK:   enabled
+    Mounts:
+      /app from app (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-lclkn (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  app:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      app-code
+    Optional:  false
+  kube-api-access-lclkn:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                 From               Message
+  ----     ------     ----                ----               -------
+  Normal   Scheduled  2m1s                default-scheduler  Successfully assigned quayside/tracking-api-6f8ddffbf7-zlgrd to ft-seed-control-plane
+  Warning  BackOff    15s                 kubelet            spec.containers{tracking-api}: Back-off restarting failed container tracking-api in pod tracking-api-6f8ddffbf7-zlgrd_quayside(1cd90577-d66b-4404-9100-e1f5cca0878e)
+  Normal   Pulled     3s (x3 over 2m2s)   kubelet            spec.containers{tracking-api}: Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+  Normal   Created    2s (x3 over 2m2s)   kubelet            spec.containers{tracking-api}: Container created
+  Normal   Started    2s (x3 over 2m1s)   kubelet            spec.containers{tracking-api}: Container started
+  Warning  Unhealthy  2s (x24 over 2m1s)  kubelet            spec.containers{tracking-api}: Readiness probe failed: Get "http://10.244.0.40:8080/healthz": dial tcp 10.244.0.40:8080: connect: connection refused

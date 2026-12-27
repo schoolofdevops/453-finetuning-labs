@@ -1,0 +1,14 @@
+{
+  "schema": "conversation/1",
+  "id": "p2-json",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are an assistant for on-call engineers. Use only the evidence you are given."
+    },
+    {
+      "role": "user",
+      "content": "Evidence, the service log:\n2026-12-24 18:55:50,461 INFO tracking-api starting tracking-api version 2.4.1\n2026-12-24 18:55:50,462 INFO tracking-api loading configuration from environment\n2026-12-24 18:55:50,462 ERROR tracking-api configuration error: required environment variable TRACKING_DB_URL is not set\n2026-12-24 18:55:50,462 ERROR tracking-api startup aborted\n\nAnswer with one JSON object and nothing else. It has two keys: \"cause\" (a short phrase) and \"log_line\" (the one log line that proves it)."
+    }
+  ]
+}

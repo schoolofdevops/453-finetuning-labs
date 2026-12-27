@@ -1,0 +1,33 @@
+{
+  "schema": "taxonomy/1",
+  "families": [
+    {"family": "config", "title": "Configuration", "mechanisms": [
+      {"code": "config.missing-env-var", "title": "A required environment variable is not set"},
+      {"code": "config.wrong-command", "title": "The container's start command names a program or file that does not exist"}
+    ]},
+    {"family": "image", "title": "Image", "mechanisms": [
+      {"code": "image.tag-not-found", "title": "The image name or tag does not exist in the registry"}
+    ]},
+    {"family": "probes", "title": "Health checks", "mechanisms": [
+      {"code": "probes.readiness-wrong-port", "title": "The readiness probe calls a port or path the service does not serve"}
+    ]},
+    {"family": "resources", "title": "Resources", "mechanisms": [
+      {"code": "resources.memory-limit-too-low", "title": "The memory limit is lower than what the service needs"}
+    ]},
+    {"family": "scheduling", "title": "Scheduling", "mechanisms": [
+      {"code": "scheduling.node-selector-unsatisfiable", "title": "The Pod asks for a node label that no node carries"}
+    ]},
+    {"family": "service-networking", "title": "Service networking", "mechanisms": [
+      {"code": "service-networking.selector-mismatch", "title": "The Service's selector matches no Pod's labels"}
+    ]},
+    {"family": "storage", "title": "Storage", "mechanisms": [
+      {"code": "storage.claim-not-found", "title": "The Pod mounts a storage claim that does not exist"}
+    ]},
+    {"family": "access-control", "title": "Access control", "mechanisms": [
+      {"code": "access-control.service-account-not-found", "title": "The workload names a service account that does not exist"}
+    ]},
+    {"family": "dependency", "title": "Dependencies", "mechanisms": [
+      {"code": "dependency.wrong-address", "title": "The service is configured with a wrong address for something it depends on"}
+    ]}
+  ]
+}

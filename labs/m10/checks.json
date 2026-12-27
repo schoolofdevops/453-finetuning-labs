@@ -1,0 +1,139 @@
+{
+  "checks": [
+    {
+      "id": "m10-kit-tests",
+      "describe": "The toolkit's own tests pass",
+      "run": "cd labs && uv run python -m unittest discover -s project/tests 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^OK$"
+      },
+      "hint": "Run: uv run python -m unittest discover -s project/tests and read the first failure."
+    },
+    {
+      "id": "m10-corpus",
+      "describe": "The corpus holds 8 Kubernetes pages and 4 runbooks, and the register has 12 retrieval rows with a licence and a date",
+      "run": "cd labs && ls shared/docs/k8s-*.md | wc -l | tr -d ' '; ls shared/docs/runbook-*.md | wc -l | tr -d ' '; jq '[.sources[] | select(.use == \"retrieval\" and .licence != null and .checked_on != null)] | length' shared/docs/sources.json",
+      "assert": {
+        "matches": "^8\\s+4\\s+12\\s*$"
+      },
+      "hint": "Get the latest copy of the labs repository: shared/docs is incomplete."
+    },
+    {
+      "id": "m10-index-clean",
+      "describe": "The clean corpus builds with the leak check clean; the supplied leaky corpus is refused with exit 1 and the incident is named; no passage holds a recorded incident id",
+      "run": "cd labs && d=$(mktemp -d); uv run ft index build --out $d/i.sqlite | tail -n 1; uv run ft index build --docs m10/supplied/docs-leaky --out $d/l.sqlite > $d/o.txt; echo leaky=$?; grep -c 'inc-7001' $d/o.txt; grep -rlE 'inc-[0-9]{4}|bp-v|bp-0' shared/docs | wc -l | tr -d ' '",
+      "assert": {
+        "matches": "^leak check: clean\\s+leaky=1\\s+[1-9]\\d*\\s+0\\s*$"
+      },
+      "hint": "Run: uv run ft index build and read the passage it names."
+    },
+    {
+      "id": "m10-retrieval-exact",
+      "describe": "Fixed query on the built index returns fixed passage ids and the index has its recorded hash (deterministic)",
+      "run": "cd labs && d=$(mktemp -d); uv run ft index build --out $d/i.sqlite | sed -n 2p; uv run ft index search --index $d/i.sqlite 'container restarts because an environment variable is missing' | sed 's/  (score.*//' | tr '\\n' '|'",
+      "assert": {
+        "matches": "^index sha256: b865d766f143\\s+1\\. \\[runbook-container-restarts#2\\] The application stops itself\\|2\\. \\[k8s-define-environment-variable-container#1\\] Define an environment variable for a container\\|3\\. \\[k8s-define-environment-variable-container#3\\] whatsnext\\|$"
+      },
+      "hint": "A corpus file or the index code changed. Restore shared/docs from the repository."
+    },
+    {
+      "id": "m10-tools-exact",
+      "describe": "The helpers give fixed output on inc-7001 and their source holds no network, process, reference or teaching access",
+      "run": "cd labs && uv run ft tools run event_reasons --bundle inc-7001; uv run ft tools run find_error_lines --bundle inc-7001 | head -n 1; uv run ft tools run pod_status --bundle inc-7001 | wc -l | tr -d ' '; grep -ciE 'reference|teaching|socket|subprocess|urllib' project/tasks/k8s-rca/tools/helpers.py",
+      "assert": {
+        "matches": "^\\[E1\\] Warning: Unhealthy x3, BackOff x1; Normal: Created x3, Pulled x3, ScalingReplicaSet x3, Scheduled x3, Started x3, SuccessfulCreate x3\\s+\\[E3\\] ERROR tracking-api configuration error: required environment variable LABEL_PRINTER_URL is not set\\s+10\\s+0\\s*$"
+      },
+      "hint": "Run: uv run ft tools run find_error_lines --bundle inc-7001 and compare."
+    },
+    {
+      "id": "m10-scorer-exact",
+      "describe": "The scorer on the four supplied files gives exactly the recorded counts: B1 7, B2 6, B3 4, B4 4 of 24 faults, all answers valid",
+      "run": "cd labs && d=$(mktemp -d); for s in B1 B2 B3 B4; do uv run ft eval --pred $(ls m10/supplied/predictions/$s-val-*.jsonl) --out $d --json | jq -c '[.system, .counts.joint_accuracy, .counts.valid_rate]'; done",
+      "assert": {
+        "matches": "^\\[\\\"B1\\\",\\[7,24\\],\\[30,30\\]\\]\\s+\\[\\\"B2\\\",\\[6,24\\],\\[30,30\\]\\]\\s+\\[\\\"B3\\\",\\[4,24\\],\\[30,30\\]\\]\\s+\\[\\\"B4\\\",\\[4,24\\],\\[30,30\\]\\]\\s*$"
+      },
+      "hint": "A file in m10/supplied/predictions was changed. Restore it from the repository."
+    },
+    {
+      "id": "m10-supplied-marked",
+      "describe": "The supplied runs say they are supplied, were run with the pinned decoding, and the retrieval and tool systems record their index, k and helpers",
+      "run": "cd labs && jq -r '[.system, .evidence, .decoding.temperature, .decoding.top_p, .decoding.max_new_tokens, .decoding.seed, (.retrieval.k // \"-\"), ([.tools[].name] | join(\",\")), (.retrieval.index_sha256[0:12] // \"-\")] | @tsv' m10/supplied/runs/*.json | sort",
+      "assert": {
+        "matches": "^B1\\s+supplied\\s+0\\s+1\\s+512\\s+453\\s+-\\s+-\\s*\\nB2\\s+supplied\\s+0\\s+1\\s+512\\s+453\\s+3\\s+b865d766f143\\s*\\nB3\\s+supplied\\s+0\\s+1\\s+512\\s+453\\s+-\\s+find_error_lines,pod_status,event_reasons\\s+-\\s*\\nB4\\s+supplied\\s+0\\s+1\\s+512\\s+453\\s+3\\s+find_error_lines,pod_status,event_reasons\\s+b865d766f143\\s*$"
+      },
+      "hint": "A file in m10/supplied/runs was changed. Restore it from the repository."
+    },
+    {
+      "id": "m10-your-query",
+      "describe": "Your query function has nothing left to write and no longer searches with the whole evidence",
+      "run": "cd labs && grep -c 'WRITE THIS' m10/work/query.py; uv run ft index search --bundle inc-7001 --query-impl m10/work/query.py --index m10/work/index.sqlite | grep -c 'normal'",
+      "assert": {
+        "matches": "^0\\s+0\\s*$"
+      },
+      "hint": "Edit m10/work/query.py: keep only the lines that carry the error, and remove the WRITE THIS comment."
+    },
+    {
+      "id": "m10-your-b4",
+      "describe": "Your live run of B4 has 30 incidents, the supplied B1 to B3 files are in place, and your run recorded the index, k and the three helpers",
+      "run": "cd labs && for s in B1 B2 B3 B4; do f=$(ls -t m10/work/predictions/$s-val-*.jsonl | head -n 1); echo \"$s $(wc -l < $f | tr -d ' ') $(jq -r .record_id $f | sort | sed -n '1p;$p' | tr '\\n' ' ')\"; done",
+      "assert": {
+        "matches": "^B1 30 inc-7001\\.diagnose inc-7030\\.diagnose\\s+B2 30 inc-7001\\.diagnose inc-7030\\.diagnose\\s+B3 30 inc-7001\\.diagnose inc-7030\\.diagnose\\s+B4 30 inc-7001\\.diagnose inc-7030\\.diagnose\\s*$"
+      },
+      "hint": "Run the B4 step (ft predict --system B4 ...) and the copy step (bash m10/supplied/use.sh B1 B2 B3)."
+    },
+    {
+      "id": "m10-same-conditions",
+      "describe": "B1 to B4 ran with the decoding of pins.json, on the same records, with the same limits and template; B4 records the index and k",
+      "run": "cd labs && jq -s --slurpfile pins pins.json 'map(select(.kind == \"predict\")) | [ (map(.decoding) | unique | length == 1), (.[0].decoding == ($pins[0].decoding + {seed: $pins[0].seed})), (map(.dataset.records_sha256) | unique | length == 1), (map(.limits) | unique | length == 1), (map(.template) | unique | length == 1), (map(.system) | sort == [\"B1\",\"B2\",\"B3\",\"B4\"]), (map(select(.system == \"B4\")) | last | .retrieval.k == 3) ] | all' m10/work/runs/*.json",
+      "assert": {
+        "matches": "^true\\s*$"
+      },
+      "hint": "The runs differ in more than the prompt context. Re-run the system that differs."
+    },
+    {
+      "id": "m10-scores",
+      "describe": "All four systems are scored on 30 incidents",
+      "run": "cd labs && jq -r '[.system, .n] | @tsv' $(ls -t m10/work/scores/B1-val-*.json | head -n 1) $(ls -t m10/work/scores/B2-val-*.json | head -n 1) $(ls -t m10/work/scores/B3-val-*.json | head -n 1) $(ls -t m10/work/scores/B4-val-*.json | head -n 1)",
+      "assert": {
+        "matches": "^B1\\s+30\\s+B2\\s+30\\s+B3\\s+30\\s+B4\\s+30\\s*$"
+      },
+      "hint": "Run: make eval M=m10"
+    },
+    {
+      "id": "m10-decision",
+      "describe": "Your decision file is complete, says go or no-go, and its numbers match the best system's score",
+      "run": "cd labs && grep -c 'WRITE THIS' m10/work/decision.json; jq -r '.decision' m10/work/decision.json; uv run ft report decision m10/work/decision.json $(ls -t m10/work/scores/B[1-4]-val-*.json | head -n 4) | tail -n 1",
+      "assert": {
+        "matches": "^0\\s+(go|no-go)\\s+decision matches the scores\\s*$"
+      },
+      "hint": "Compare your decision file with: uv run ft report gap m10/work/scores/B*-val-*.json"
+    },
+    {
+      "id": "m10-server-stopped",
+      "describe": "The model server is stopped and nothing listens on port 8453",
+      "run": "lsof -i :8453 > /dev/null 2>&1; echo lsof=$?",
+      "assert": {
+        "matches": "^lsof=1\\s*$"
+      },
+      "hint": "Run: uv run ft serve --stop"
+    },
+    {
+      "id": "m10-work-valid",
+      "describe": "Every JSON file in m10/work is valid",
+      "run": "cd labs && uv run ft check m10/work | tail -n 1",
+      "assert": {
+        "matches": "^checked \\d+ files?: 0 invalid\\s*$"
+      },
+      "hint": "Run: uv run ft check m10/work and read the first problem."
+    },
+    {
+      "id": "m10-starter-pristine",
+      "describe": "The supplied starter copies still hold their WRITE THIS parts",
+      "run": "cd labs && cmp m10/starter/query.py m10/supplied/query-stub.py && echo untouched; grep -c 'WRITE THIS' m10/supplied/query-stub.py m10/supplied/decision-stub.json | tr '\\n' ' '",
+      "assert": {
+        "matches": "^untouched\\s+m10/supplied/query-stub.py:1 m10/supplied/decision-stub.json:3\\s*$"
+      },
+      "hint": "A starter file was edited. Edit your copy in m10/work instead."
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "type": "object",
+  "required": [
+    "schema",
+    "summary",
+    "timeline",
+    "impact",
+    "root_cause",
+    "corrective_actions",
+    "unknowns",
+    "evidence_ids"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "rca/1"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timeline": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "at",
+          "event",
+          "evidence_ids"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "event": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^E[0-9]+$"
+            }
+          }
+        }
+      }
+    },
+    "impact": {
+      "type": "string",
+      "minLength": 1
+    },
+    "root_cause": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "corrective_actions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "evidence_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^E[0-9]+$"
+      }
+    }
+  }
+}

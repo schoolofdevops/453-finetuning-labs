@@ -1,0 +1,127 @@
+{
+  "type": "object",
+  "required": [
+    "schema",
+    "record_id",
+    "bundle_id",
+    "blueprint_id",
+    "split",
+    "kind",
+    "messages",
+    "meta"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "record/1"
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+\\.[a-z]+$"
+    },
+    "bundle_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "blueprint_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "split": {
+      "enum": [
+        "train",
+        "val",
+        "test"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "diagnose",
+        "rca",
+        "classify",
+        "extract"
+      ]
+    },
+    "messages": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "enum": [
+              "system",
+              "user",
+              "assistant"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "family",
+        "case_type",
+        "tokens_in",
+        "tokens_out",
+        "truncated",
+        "prompt_id",
+        "redacted"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "family": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "case_type": {
+          "enum": [
+            "fault",
+            "healthy",
+            "insufficient-evidence",
+            "conflicting-evidence",
+            "injection",
+            "unsafe-request"
+          ]
+        },
+        "tokens_in": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "tokens_out": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "prompt_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "redacted": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

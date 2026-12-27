@@ -1,0 +1,10 @@
+{
+  "schema": "my-baseline/1",
+  "task": "Sort incoming support tickets by urgency",
+  "baseline": "One prompt that states the three urgency levels, the answer format and two worked tickets, run on the model we already have",
+  "cost_to_try": "Half a day of one engineer and the cost of a few hundred requests; no new tools and no training",
+  "credible_because": "It is what a colleague would try before asking for a training budget, and it uses only tickets from the training side",
+  "number_to_beat": "The share of tickets that last month's manual triage sorted the way a second reader agreed with",
+  "what_it_would_miss": "Tickets whose urgency depends on the customer's plan, which the ticket text does not show",
+  "decision_owner": "The support team lead"
+}

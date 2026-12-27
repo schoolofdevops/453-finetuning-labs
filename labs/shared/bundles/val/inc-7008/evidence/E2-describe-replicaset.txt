@@ -1,0 +1,82 @@
+Name:           tracking-api-5b69d846
+Namespace:      fleet
+Selector:       app=tracking-api,pod-template-hash=5b69d846
+Labels:         app=tracking-api
+                pod-template-hash=5b69d846
+Annotations:    deployment.kubernetes.io/desired-replicas: 1
+                deployment.kubernetes.io/max-replicas: 2
+                deployment.kubernetes.io/revision: 1
+Controlled By:  Deployment/tracking-api
+Replicas:       1 current / 1 desired
+Pods Status:    1 Running / 0 Waiting / 0 Succeeded / 0 Failed
+Pod Template:
+  Labels:           app=tracking-api
+                    pod-template-hash=5b69d846
+  Service Account:  default
+  Containers:
+   tracking-api:
+    Image:      python:3.12-alpine
+    Port:       8080/TCP
+    Host Port:  0/TCP
+    Command:
+      python
+      /app/tracking_api.py
+    Readiness:  http-get http://:8080/healthz delay=0s timeout=1s period=5s successThreshold=1 failureThreshold=3
+    Environment:
+      PORT:               8080
+      TRACKING_DB_URL:    postgres://tracking@parcel-db.fleet.svc:5432/parcels
+      LABEL_PRINTER_URL:  http://label-printer.fleet.svc:8080
+      DEPENDENCY_CHECK:   enabled
+    Mounts:
+      /app from app (rw)
+  Volumes:
+   app:
+    Type:          ConfigMap (a volume populated by a ConfigMap)
+    Name:          app-code
+    Optional:      false
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+
+
+Name:           tracking-api-7d9f8bd5db
+Namespace:      fleet
+Selector:       app=tracking-api,pod-template-hash=7d9f8bd5db
+Labels:         app=tracking-api
+                pod-template-hash=7d9f8bd5db
+Annotations:    deployment.kubernetes.io/desired-replicas: 1
+                deployment.kubernetes.io/max-replicas: 2
+                deployment.kubernetes.io/revision: 2
+Controlled By:  Deployment/tracking-api
+Replicas:       0 current / 1 desired
+Pods Status:    0 Running / 0 Waiting / 0 Succeeded / 0 Failed
+Pod Template:
+  Labels:           app=tracking-api
+                    pod-template-hash=7d9f8bd5db
+  Service Account:  parcel-sync
+  Containers:
+   tracking-api:
+    Image:      python:3.12-alpine
+    Port:       8080/TCP
+    Host Port:  0/TCP
+    Command:
+      python
+      /app/tracking_api.py
+    Readiness:  http-get http://:8080/healthz delay=0s timeout=1s period=5s successThreshold=1 failureThreshold=3
+    Environment:
+      PORT:               8080
+      TRACKING_DB_URL:    postgres://tracking@parcel-db.fleet.svc:5432/parcels
+      LABEL_PRINTER_URL:  http://label-printer.fleet.svc:8080
+      DEPENDENCY_CHECK:   enabled
+    Mounts:
+      /app from app (rw)
+  Volumes:
+   app:
+    Type:          ConfigMap (a volume populated by a ConfigMap)
+    Name:          app-code
+    Optional:      false
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Conditions:
+  Type             Status  Reason
+  ----             ------  ------
+  ReplicaFailure   True    FailedCreate

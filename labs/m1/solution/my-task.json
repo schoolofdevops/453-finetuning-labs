@@ -1,0 +1,10 @@
+{
+  "schema": "task-statement/1",
+  "task": "Turn a failed CI job log into a short diagnosis with the failing step and the likely cause",
+  "input_example": "The last 200 lines of a failed build log from our pipeline",
+  "output_wanted": "JSON with the failing step, the cause in one sentence and the log lines that show it",
+  "prompt_tried": "A prompt with three examples on a small local model; it quotes the last error line and often misses the first failure",
+  "gap": "behaviour",
+  "why_prompting_is_not_enough": "The log already holds every fact; the small model keeps picking the last error instead of the first failure, and the examples that would teach it do not fit in the prompt",
+  "how_you_would_check": "Compare the failing step and the cited lines with the fix that a developer committed for that build"
+}

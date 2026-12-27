@@ -1,0 +1,21 @@
+{
+  "schema": "my-data/1",
+  "task": "",
+  "negative_cases": [
+    {
+      "name": "",
+      "what_is_missing_or_misleading": "",
+      "right_answer": ""
+    },
+    {
+      "name": "",
+      "what_is_missing_or_misleading": "",
+      "right_answer": ""
+    }
+  ],
+  "changes_between_captures": "",
+  "group_that_stays_whole": "",
+  "data_owner": "",
+  "rights": "",
+  "teacher_model_rule": ""
+}

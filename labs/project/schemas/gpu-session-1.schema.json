@@ -1,0 +1,70 @@
+{
+  "type": "object",
+  "required": ["schema", "module", "evidence", "model", "device", "versions", "loads", "answers", "created"],
+  "properties": {
+    "schema": {"const": "gpu-session/1"},
+    "module": {"type": "string", "pattern": "^m\\d+$"},
+    "evidence": {"enum": ["measured", "supplied"]},
+    "note": {"type": ["string", "null"]},
+    "model": {
+      "type": "object",
+      "required": ["key", "repo", "revision"],
+      "properties": {
+        "key": {"type": "string", "minLength": 1},
+        "repo": {"type": "string", "minLength": 1},
+        "revision": {"type": "string", "minLength": 1}
+      }
+    },
+    "device": {
+      "type": "object",
+      "required": ["class", "name", "memory_gb"],
+      "properties": {
+        "class": {"type": "string", "minLength": 1},
+        "name": {"type": ["string", "null"]},
+        "memory_gb": {"type": ["number", "null"]}
+      }
+    },
+    "versions": {
+      "type": "object",
+      "required": ["python", "torch", "transformers", "bitsandbytes"],
+      "properties": {
+        "python": {"type": ["string", "null"]},
+        "torch": {"type": ["string", "null"]},
+        "transformers": {"type": ["string", "null"]},
+        "bitsandbytes": {"type": ["string", "null"]}
+      }
+    },
+    "loads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["precision", "load_s", "before", "after", "peak_allocated_gb", "footprint_gb"],
+        "properties": {
+          "precision": {"enum": ["bf16", "nf4"]},
+          "load_s": {"type": ["number", "null"]},
+          "before": {"type": "object", "required": ["allocated_gb", "reserved_gb", "card_used_mib"], "properties": {"allocated_gb": {"type": ["number", "null"]}, "reserved_gb": {"type": ["number", "null"]}, "card_used_mib": {"type": ["integer", "null"]}}},
+          "after": {"type": "object", "required": ["allocated_gb", "reserved_gb", "card_used_mib"], "properties": {"allocated_gb": {"type": ["number", "null"]}, "reserved_gb": {"type": ["number", "null"]}, "card_used_mib": {"type": ["integer", "null"]}}},
+          "peak_allocated_gb": {"type": ["number", "null"]},
+          "footprint_gb": {"type": ["number", "null"]}
+        }
+      }
+    },
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["precision", "bundle_id", "tokens_in", "tokens_out", "seconds", "tokens_per_s", "text"],
+        "properties": {
+          "precision": {"enum": ["bf16", "nf4"]},
+          "bundle_id": {"type": "string", "minLength": 1},
+          "tokens_in": {"type": ["integer", "null"]},
+          "tokens_out": {"type": ["integer", "null"]},
+          "seconds": {"type": ["number", "null"]},
+          "tokens_per_s": {"type": ["number", "null"]},
+          "text": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "created": {"type": "string", "minLength": 1}
+  }
+}

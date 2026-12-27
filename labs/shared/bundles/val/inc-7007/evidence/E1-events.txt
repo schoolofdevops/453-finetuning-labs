@@ -1,0 +1,18 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+52s         Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+52s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-896d5fb5b from 0 to 1
+52s         Normal    SuccessfulCreate    replicaset/tracking-api-896d5fb5b     Created pod: tracking-api-896d5fb5b-zpf7q
+52s         Normal    Scheduled           pod/label-printer-544c9ccc69-t9ctr    Successfully assigned harbour/label-printer-544c9ccc69-t9ctr to ft-seed-control-plane
+52s         Normal    Scheduled           pod/tracking-api-896d5fb5b-zpf7q      Successfully assigned harbour/tracking-api-896d5fb5b-zpf7q to ft-seed-control-plane
+52s         Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-t9ctr
+51s         Normal    Started             pod/tracking-api-896d5fb5b-zpf7q      Container started
+51s         Warning   Unhealthy           pod/label-printer-544c9ccc69-t9ctr    Readiness probe failed: Get "http://10.244.0.21:8080/healthz": dial tcp 10.244.0.21:8080: connect: connection refused
+51s         Normal    Pulled              pod/tracking-api-896d5fb5b-zpf7q      Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+51s         Normal    Created             pod/tracking-api-896d5fb5b-zpf7q      Container created
+51s         Normal    Started             pod/label-printer-544c9ccc69-t9ctr    Container started
+51s         Warning   Unhealthy           pod/tracking-api-896d5fb5b-zpf7q      Readiness probe failed: Get "http://10.244.0.22:8080/healthz": dial tcp 10.244.0.22:8080: connect: connection refused
+51s         Normal    Created             pod/label-printer-544c9ccc69-t9ctr    Container created
+51s         Normal    Pulled              pod/label-printer-544c9ccc69-t9ctr    Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+46s         Warning   FailedScheduling    pod/tracking-api-5b487cb597-q9s7f     0/1 nodes are available: persistentvolumeclaim "parcel-archive" not found. not found
+46s         Normal    SuccessfulCreate    replicaset/tracking-api-5b487cb597    Created pod: tracking-api-5b487cb597-q9s7f
+46s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-5b487cb597 from 0 to 1

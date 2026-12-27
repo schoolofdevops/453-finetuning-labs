@@ -1,0 +1,6 @@
+{"schema": "reference/1",
+ "answer": {"schema": "answer/1", "verdict": "diagnosed", "cause_code": "demo.mechanism",
+   "component": {"kind": "Thing", "name": "x", "namespace": "y"}, "evidence_ids": ["E2"],
+   "confidence": "high", "unknowns": [], "next_check": "look again"},
+ "acceptable": [], "decisive_ids": ["E2"], "supporting_ids": ["E1"],
+ "claims": [{"claim": "The widget is missing.", "evidence": [{"id": "E2", "contains": "widget is not set"}]}]}

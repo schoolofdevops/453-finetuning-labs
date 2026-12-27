@@ -1,0 +1,71 @@
+{
+  "schema": "normalise/1",
+  "rules": [
+    {
+      "name": "container-id",
+      "description": "The ID of a container, 64 hex digits after containerd://",
+      "pattern": "containerd://[0-9a-f]{64}",
+      "token": "containerd://<id>"
+    },
+    {
+      "name": "uid",
+      "description": "A random ID such as 8dc5e389-9561-4365-b53f-f4af71c48651",
+      "pattern": "\\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\b",
+      "token": "<uid>"
+    },
+    {
+      "name": "time-iso",
+      "description": "A time written 2026-12-24T18:55:50.462Z or 2026-12-24 18:55:50,461",
+      "pattern": "\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}:\\d{2}(?:[.,]\\d+)?Z?",
+      "token": "<time>"
+    },
+    {
+      "name": "time-rfc",
+      "description": "A time written Fri, 25 Dec 2026 00:24:31 +0530",
+      "pattern": "[A-Z][a-z]{2}, \\d{2} [A-Z][a-z]{2} \\d{4} \\d{2}:\\d{2}:\\d{2} [+-]\\d{4}",
+      "token": "<time>"
+    },
+    {
+      "name": "age",
+      "description": "How long ago an event happened: 2m37s, 41s, 41s (x5 over 119s), in an age column",
+      "pattern": "(?<![\\w.=+])\\d+[smh](?:\\d+s)?(?: \\(x\\d+ over \\d+[smh](?:\\d+s)?\\))?(?=\\s{2,})",
+      "token": "<age>"
+    },
+    {
+      "name": "pod-suffix",
+      "description": "The generated tail of a Pod's name: -6c4bfb8b95-795ds",
+      "pattern": "-(?=[a-z]*[0-9])[a-z0-9]{8,10}-[a-z0-9]{5}(?![a-z0-9])",
+      "token": "-<hash>-<id>"
+    },
+    {
+      "name": "replicaset-hash",
+      "description": "The generated tail of a ReplicaSet's name: -6c4bfb8b95",
+      "pattern": "(?<=[a-z])-(?=[a-z]*[0-9])[a-z0-9]{8,10}(?![a-z0-9-])",
+      "token": "-<hash>"
+    },
+    {
+      "name": "template-hash",
+      "description": "The label pod-template-hash=6c4bfb8b95",
+      "pattern": "(?<=pod-template-hash=)[a-z0-9]{8,10}",
+      "token": "<hash>"
+    },
+    {
+      "name": "volume-suffix",
+      "description": "The generated tail of the service-account volume: kube-api-access-fb6g5",
+      "pattern": "(?<=kube-api-access-)[a-z0-9]{5}",
+      "token": "<id>"
+    },
+    {
+      "name": "ip",
+      "description": "A Pod or node address starting 10. or 172.",
+      "pattern": "\\b(?:10|172)\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\b",
+      "token": "<ip>"
+    },
+    {
+      "name": "token-expiry",
+      "description": "The service-account token lifetime, which the cluster varies a little: 3607",
+      "pattern": "TokenExpirationSeconds:\\s+\\d+",
+      "token": "TokenExpirationSeconds: <n>"
+    }
+  ]
+}

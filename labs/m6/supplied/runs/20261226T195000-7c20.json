@@ -1,0 +1,16 @@
+{
+  "schema": "run/1",
+  "run_id": "20261226T195000-7c20",
+  "kind": "predict",
+  "module": "m6",
+  "evidence": "supplied",
+  "system": "trap",
+  "dataset": {
+    "dataset": "seed",
+    "split": "train"
+  },
+  "prompt": {
+    "id": null
+  },
+  "note": "Hand-made wrong answers that name the right cause in next_check."
+}

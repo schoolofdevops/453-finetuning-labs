@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "required": ["schema", "terms"],
+  "properties": {
+    "schema": {"const": "glossary/1"},
+    "terms": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["term", "meaning", "seen_in"],
+        "properties": {
+          "term": {"type": "string", "minLength": 1},
+          "meaning": {"type": "string", "minLength": 1},
+          "seen_in": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

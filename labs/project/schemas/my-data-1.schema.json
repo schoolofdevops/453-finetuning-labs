@@ -1,0 +1,70 @@
+{
+  "type": "object",
+  "required": [
+    "schema",
+    "task",
+    "negative_cases",
+    "changes_between_captures",
+    "group_that_stays_whole",
+    "data_owner",
+    "rights",
+    "teacher_model_rule"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "my-data/1"
+    },
+    "task": {
+      "type": "string",
+      "minLength": 1
+    },
+    "negative_cases": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "what_is_missing_or_misleading",
+          "right_answer"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "what_is_missing_or_misleading": {
+            "type": "string",
+            "minLength": 1
+          },
+          "right_answer": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "changes_between_captures": {
+      "type": "string",
+      "minLength": 1
+    },
+    "group_that_stays_whole": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data_owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rights": {
+      "type": "string",
+      "minLength": 1
+    },
+    "teacher_model_rule": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schema": "run/1",
+  "run_id": "20261226T195800-8d31",
+  "kind": "predict",
+  "module": "m6",
+  "evidence": "supplied",
+  "system": "mixed",
+  "dataset": {
+    "dataset": "seed",
+    "split": "train"
+  },
+  "prompt": {
+    "id": null
+  },
+  "note": "Hand-made answers, one case of each kind, for testing a scorer."
+}

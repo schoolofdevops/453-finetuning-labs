@@ -1,0 +1,1 @@
+{ "schema": "minimum-evidence/1", "evidence_ids": ["E2"], "note": "E2 alone gives OOMKilled and the 64Mi limit, which is the mechanism. E4 explains why the service needs more, and names the Deployment as the place to repair." }

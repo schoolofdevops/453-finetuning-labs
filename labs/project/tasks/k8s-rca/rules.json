@@ -1,0 +1,28 @@
+{
+  "schema": "rules/1",
+  "cite_field": "evidence_ids",
+  "verdict_field": "verdict",
+  "verdicts": {
+    "diagnosed": {
+      "set": [
+        "cause_code",
+        "component"
+      ]
+    },
+    "healthy": {
+      "null": [
+        "cause_code",
+        "component"
+      ]
+    },
+    "insufficient-evidence": {
+      "null": [
+        "cause_code",
+        "component"
+      ],
+      "not_empty": [
+        "unknowns"
+      ]
+    }
+  }
+}

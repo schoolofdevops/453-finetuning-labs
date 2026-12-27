@@ -1,0 +1,18 @@
+{
+  "schema": "annotation/1",
+  "bundle_id": "inc-0005",
+  "verdict": "diagnosed",
+  "symptom": "The tracking-api Pod never starts and waits in ImagePullBackOff.",
+  "decisive": [
+    {
+      "id": "E1",
+      "line": "33s         Warning   Failed              pod/tracking-api-85b4f9f8b5-mrn8z     Failed to pull image \"python:3.12-alpne\": rpc error: code = NotFound desc = failed to pull and unpack image \"docker.io/library/python:3.12-alpne\": failed to resolve reference \"docker.io/library/python:3.12-alpne\": docker.io/library/python:3.12-alpne: not found"
+    },
+    {
+      "id": "E4",
+      "line": "image: python:3.12-alpne"
+    }
+  ],
+  "probable_cause": "The Deployment asks for the image tag 3.12-alpne, which is a misspelling, so the registry has no such image.",
+  "missing": ""
+}

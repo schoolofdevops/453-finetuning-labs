@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "id": "m2-opt-samples",
+      "describe": "Ten sampled answers were saved",
+      "run": "cd labs && wc -l < m2/work/samples.txt",
+      "assert": {
+        "matches": "^\\s*10$"
+      },
+      "hint": "Run the loop of the sampling section; it writes m2/work/samples.txt."
+    },
+    {
+      "id": "m2-opt-overflow",
+      "describe": "The context error was observed",
+      "run": "cd labs && cat m2/work/overflow.txt",
+      "assert": {
+        "contains": "exceeds the available context size"
+      },
+      "hint": "Start the server with --ctx 2048 and ask again, saving the output with tee."
+    }
+  ]
+}

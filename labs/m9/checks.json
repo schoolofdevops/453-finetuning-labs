@@ -1,0 +1,121 @@
+{
+  "checks": [
+    {
+      "id": "m9-kit-tests",
+      "describe": "The toolkit's own tests pass",
+      "run": "cd labs && uv run python -m unittest discover -s project/tests 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^OK$"
+      },
+      "hint": "Run: uv run python -m unittest discover -s project/tests and read the first failure."
+    },
+    {
+      "id": "m9-val-published",
+      "describe": "The thirty validation incidents are published for the labs, validate with no problem, are found by their ID, and the pilot dataset has its sixty records",
+      "run": "cd labs && ls -d shared/bundles/val/inc-* | wc -l | tr -d ' '; uv run ft bundle validate shared/bundles/val | tail -n 1; uv run ft bundle show inc-7001 > /dev/null; echo show=$?; wc -l < shared/datasets/pilot/val.jsonl | tr -d ' '",
+      "assert": {
+        "matches": "^30\\s+30 bundles checked: 0 invalid\\s+show=0\\s+60\\s*$"
+      },
+      "hint": "Get the latest copy of the labs repository: shared/bundles/val or shared/datasets/pilot is incomplete."
+    },
+    {
+      "id": "m9-scorer-exact",
+      "describe": "The kit's scorer, run on the supplied full reference files, gives exactly the recorded numbers: B0 reads none of its answers, B1 reads all thirty and gets 7 of 24 faults right, by family as recorded",
+      "run": "cd labs && d=$(mktemp -d) && for s in B0 B1; do uv run ft eval --pred $(ls m9/supplied/predictions/$s-val-*.jsonl) --out $d/scores --json | jq -c '[.system, .counts.joint_accuracy, .counts.valid_rate, (.by_family | map_values((.joint_accuracy * .n) | round))]'; done",
+      "assert": {
+        "matches": "^\\[\"B0\",\\[0,24\\],\\[0,30\\],\\{\"access-control\":0,\"config\":0,\"image\":0,\"probes\":0,\"resources\":0,\"scheduling\":0,\"service-networking\":0,\"storage\":0\\}\\]\\s+\\[\"B1\",\\[7,24\\],\\[30,30\\],\\{\"access-control\":1,\"config\":3,\"image\":3,\"probes\":0,\"resources\":0,\"scheduling\":0,\"service-networking\":0,\"storage\":0\\}\\]\\s*$"
+      },
+      "hint": "A file in m9/supplied/predictions was changed. Restore it from the repository."
+    },
+    {
+      "id": "m9-supplied-marked",
+      "describe": "The supplied reference runs say they are supplied, and were run with the pinned decoding settings",
+      "run": "cd labs && jq -r '[.system, .evidence, .decoding.temperature, .decoding.top_p, .decoding.max_new_tokens, .decoding.seed] | @tsv' m9/supplied/runs/*.json | sort",
+      "assert": {
+        "matches": "^B0\\s+supplied\\s+0\\s+1\\s+512\\s+453\\s+B1\\s+supplied\\s+0\\s+1\\s+512\\s+453\\s*$"
+      },
+      "hint": "A file in m9/supplied/runs was changed. Restore it from the repository."
+    },
+    {
+      "id": "m9-leak-check",
+      "describe": "The leak check passes the reference prompt, fails the supplied leaky prompt and names the validation incident, and the reference prompt names no validation incident or blueprint",
+      "run": "cd labs && uv run ft prompt check m9/solution/engineered.md > /dev/null; echo solution=$?; out=$(uv run ft prompt check m9/supplied/engineered-leaky.md); echo leaky=$?; echo \"$out\" | grep -c 'inc-7001'; grep -c 'inc-70\\|bp-v' m9/solution/engineered.md; true",
+      "assert": {
+        "matches": "^solution=0\\s+leaky=1\\s+[1-9]\\d*\\s+0\\s*$"
+      },
+      "hint": "Run uv run ft prompt check m9/solution/engineered.md and read the problem it names."
+    },
+    {
+      "id": "m9-your-prompt",
+      "describe": "Your prompt has two worked examples from the training side, nothing left to write, and no validation incident, blueprint or evidence line",
+      "run": "cd labs && uv run ft prompt check m9/work/engineered.md --json | jq -r '\"\\(.examples | length) \\(.problems | length)\"'",
+      "assert": {
+        "matches": "^2 0\\s*$"
+      },
+      "hint": "Run uv run ft prompt check m9/work/engineered.md and fix what it names. Copy m9/starter/engineered.md to m9/work/engineered.md first if the file is missing."
+    },
+    {
+      "id": "m9-your-predictions",
+      "describe": "You have one prediction file for each system, thirty incidents each, from inc-7001 to inc-7030",
+      "run": "cd labs && for s in B0 B1; do f=$(ls -t m9/work/predictions/$s-val-*.jsonl | head -n 1); echo \"$s $(wc -l < $f | tr -d ' ') $(jq -r .record_id $f | sort | sed -n '1p;$p' | tr '\\n' ' ')\"; done",
+      "assert": {
+        "matches": "^B0 30 inc-7001\\.diagnose inc-7030\\.diagnose\\s+B1 30 inc-7001\\.diagnose inc-7030\\.diagnose\\s*$"
+      },
+      "hint": "Run the two ft predict commands again; each system needs its own file for the whole validation set."
+    },
+    {
+      "id": "m9-engineered-reads-better",
+      "describe": "The engineered prompt gets more of its answers past the contract check than the plain prompt",
+      "run": "cd labs && a=$(jq .metrics.valid_rate $(ls -t m9/work/scores/B0-val-*.json | head -n 1)); b=$(jq .metrics.valid_rate $(ls -t m9/work/scores/B1-val-*.json | head -n 1)); awk -v a=$a -v b=$b 'BEGIN { print (b > a) ? \"engineered-valid-more\" : \"no\" }'",
+      "assert": {
+        "matches": "^engineered-valid-more\\s*$"
+      },
+      "hint": "Run make eval M=m9 after both ft predict runs, then read the valid_rate lines."
+    },
+    {
+      "id": "m9-scores",
+      "describe": "Both systems are scored on all thirty incidents",
+      "run": "cd labs && jq -r '[.system, .n] | @tsv' $(ls -t m9/work/scores/B0-val-*.json | head -n 1) $(ls -t m9/work/scores/B1-val-*.json | head -n 1)",
+      "assert": {
+        "matches": "^B0\\s+30\\s+B1\\s+30\\s*$"
+      },
+      "hint": "Run make eval M=m9."
+    },
+    {
+      "id": "m9-same-conditions",
+      "describe": "The two runs differ only in the prompt: same decoding as the pinned settings, same records, model, context limit and template",
+      "run": "cd labs && jq -s --slurpfile pins pins.json 'map(select(.kind == \"predict\")) | (map(select(.system == \"B0\")) | last) as $a | (map(select(.system == \"B1\")) | last) as $b | [($a.decoding == $b.decoding), ($a.decoding == ($pins[0].decoding + {seed: $pins[0].seed})), ($a.dataset.records_sha256 == $b.dataset.records_sha256), ($a.limits == $b.limits), ($a.template == $b.template), ($a.model == $b.model), ($a.prompt.id != $b.prompt.id)] | all' m9/work/runs/*.json",
+      "assert": {
+        "matches": "^true\\s*$"
+      },
+      "hint": "The two ft predict runs used different settings or different incidents. Run both again with the commands on the page."
+    },
+    {
+      "id": "m9-server-stopped",
+      "describe": "Nothing listens on port 8453",
+      "run": "lsof -i :8453 > /dev/null 2>&1; echo lsof=$?",
+      "assert": {
+        "matches": "^lsof=1\\s*$"
+      },
+      "hint": "Run: uv run ft serve --stop"
+    },
+    {
+      "id": "m9-work-valid",
+      "describe": "Every file in m9/work is valid",
+      "run": "cd labs && uv run ft check m9/work | tail -n 1",
+      "assert": {
+        "matches": "^checked \\d+ files?: 0 invalid\\s*$"
+      },
+      "hint": "Run uv run ft check m9/work and read the first invalid file."
+    },
+    {
+      "id": "m9-starter-pristine",
+      "describe": "The starter prompt is untouched: your work is in m9/work, not in the starter",
+      "run": "cd labs && cmp m9/starter/engineered.md m9/supplied/engineered-stub.md && echo untouched; grep -c 'WRITE THIS' m9/supplied/engineered-stub.md",
+      "assert": {
+        "matches": "^untouched\\s+3\\s*$"
+      },
+      "hint": "Copy m9/supplied/engineered-stub.md over m9/starter/engineered.md and edit the copy in m9/work."
+    }
+  ]
+}

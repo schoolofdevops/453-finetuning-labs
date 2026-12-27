@@ -1,0 +1,18 @@
+{
+  "schema": "annotation/1",
+  "bundle_id": "inc-0007",
+  "verdict": "diagnosed",
+  "symptom": "The tracking-api container is restarted again and again and never becomes ready.",
+  "decisive": [
+    {
+      "id": "E2",
+      "line": "Reason:       OOMKilled"
+    },
+    {
+      "id": "E4",
+      "line": "- name: CACHE_WARM_MB"
+    }
+  ],
+  "probable_cause": "The container is stopped for using more memory than its 64Mi limit allows, because it fills a 256 MB cache at startup.",
+  "missing": ""
+}

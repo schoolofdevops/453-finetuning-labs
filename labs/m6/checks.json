@@ -1,0 +1,85 @@
+{
+  "checks": [
+    {
+      "id": "m6-kit-tests",
+      "describe": "The toolkit's own tests pass",
+      "run": "cd labs && uv run python -m unittest discover -s project/tests 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^OK$"
+      },
+      "hint": "Run: uv run python -m unittest discover -s project/tests and read the first failure."
+    },
+    {
+      "id": "m6-scorer-tests",
+      "describe": "The scorer tests pass against the completed solution and fail against the untouched starter",
+      "run": "cd labs && env SCORER=m6/solution/scorer.py uv run python -m unittest m6/starter/test_scorer.py >/dev/null 2>&1; echo \"solution=$?\"; env SCORER=m6/supplied/scorer-stub.py uv run python -m unittest m6/starter/test_scorer.py >/dev/null 2>&1; echo \"stub=$?\"",
+      "assert": {
+        "matches": "solution=0\\s+stub=1\\s*$"
+      },
+      "hint": "A file in m6/solution, m6/supplied or m6/starter/test_scorer.py was changed. Restore them from the repository. Your own file is m6/starter/scorer.py: test it with uv run python -m unittest m6/starter/test_scorer.py"
+    },
+    {
+      "id": "m6-trap-rejected",
+      "describe": "The kit's scorer gives the keyword-trap answers 0 and the untouched keyword scorer gives them full marks",
+      "run": "cd labs && uv run ft eval --pred m6/work/predictions/trap-*.jsonl --json | jq -c '.metrics.joint_accuracy'; uv run ft eval --pred m6/work/predictions/trap-*.jsonl --impl m6/supplied/scorer-stub.py --json | jq -c '.metrics.joint_accuracy'",
+      "assert": {
+        "matches": "^0(\\.0)?\\s+1(\\.0)?\\s*$"
+      },
+      "hint": "Run: uv run ft eval --pred m6/work/predictions/trap-*.jsonl and read joint_accuracy. If m6/work/predictions is empty, run: bash m6/setup.sh"
+    },
+    {
+      "id": "m6-scores-exact",
+      "describe": "The kit's scorer gives the recorded numbers on the fixed file mixed-*.jsonl",
+      "run": "cd labs && uv run ft eval --pred m6/work/predictions/mixed-*.jsonl --json | jq -c '[.metrics | .joint_accuracy, .evidence_precision, .evidence_recall, .abstention_rate, .healthy_false_positive_rate, .valid_rate | . * 1000 | round]'",
+      "assert": {
+        "matches": "^\\[600,833,667,0,0,917\\]\\s*$"
+      },
+      "hint": "The kit's scorer or a supplied prediction file was changed. Restore project/tasks/k8s-rca/scorer.py and m6/supplied/predictions from the repository, then run bash m6/setup.sh"
+    },
+    {
+      "id": "m6-your-scorer",
+      "describe": "The scores you wrote for mixed-*.jsonl hold the recorded numbers",
+      "run": "cd labs && jq -c '[.metrics | .joint_accuracy, .evidence_precision, .evidence_recall, .abstention_rate, .healthy_false_positive_rate, .valid_rate | . * 1000 | round]' m6/work/scores/mixed-*[0-9a-f].json",
+      "assert": {
+        "matches": "^\\[600,833,667,0,0,917\\]\\s*$"
+      },
+      "hint": "Run: uv run ft eval --pred m6/work/predictions/mixed-*.jsonl --impl m6/starter/scorer.py. If the numbers differ, run: uv run python -m unittest m6/starter/test_scorer.py and fix the first failure."
+    },
+    {
+      "id": "m6-make-eval",
+      "describe": "make eval scores every prediction file and writes a score file for each",
+      "run": "cd labs && make eval M=m6 >/dev/null 2>&1; echo \"exit=$?\"; ls m6/work/scores/*.json | wc -l",
+      "assert": {
+        "matches": "exit=0\\s+3\\s*$"
+      },
+      "hint": "Run: make eval M=m6 from labs/ and read the first error. The Makefile is labs/Makefile."
+    },
+    {
+      "id": "m6-sealed-recorded",
+      "describe": "The sealed test set's dataset and checksum are recorded without opening it, and opening is refused",
+      "run": "cd labs && a=$(jq -r .sha256 m6/work/sealed.json); b=$(cut -c1-64 m6/supplied/sealed/test-placeholder.sha256); [ \"$a\" = \"$b\" ] && echo checksum-same; jq -r .dataset m6/work/sealed.json; uv run ft test open >/dev/null 2>&1; echo \"open=$?\"",
+      "assert": {
+        "matches": "checksum-same\\s+placeholder\\s+open=2\\s*$"
+      },
+      "hint": "Run: uv run ft test seal-check --checksum m6/supplied/sealed/test-placeholder.sha256 --record m6/work/sealed.json"
+    },
+    {
+      "id": "m6-criteria-frozen",
+      "describe": "Your release criteria are frozen: a lock file holds every criterion",
+      "run": "cd labs && jq -r '.schema, (.ids | length), (.ids | index(\"joint\") != null)' m6/work/criteria.lock.json",
+      "assert": {
+        "matches": "criteria-lock/1\\s+9\\s+true\\s*$"
+      },
+      "hint": "Fill in every empty value in m6/starter/criteria.json, then run: uv run ft criteria check m6/starter/criteria.json --lock m6/work/criteria.lock.json"
+    },
+    {
+      "id": "m6-work-valid",
+      "describe": "Your work files are valid",
+      "run": "cd labs && uv run ft check m6/work >/dev/null 2>&1; echo \"exit=$?\"",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Run: uv run ft check m6/work and fix the file it names."
+    }
+  ]
+}

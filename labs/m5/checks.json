@@ -1,0 +1,67 @@
+{
+  "checks": [
+    {
+      "id": "m5-kit-tests",
+      "describe": "The toolkit's own tests pass",
+      "run": "cd labs && uv run python -m unittest discover -s project/tests 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^OK$"
+      },
+      "hint": "Run: uv run python -m unittest discover -s project/tests and read the first failure."
+    },
+    {
+      "id": "m5-taxonomy",
+      "describe": "The supplied list of cause codes prints and includes config.missing-env-var",
+      "run": "cd labs && out=$(uv run ft contract taxonomy); echo \"exit=$?\"; printf '%s\\n' \"$out\" | grep -c -E '^  config\\.missing-env-var '",
+      "assert": {
+        "matches": "exit=0\\s+1\\s*$"
+      },
+      "hint": "Run: uv run ft contract taxonomy from labs/. It must list config.missing-env-var and exit 0. If it does not, restore project/tasks/k8s-rca/taxonomy.json from the repository."
+    },
+    {
+      "id": "m5-contract-tests",
+      "describe": "The tests pass against the completed solution and fail against the untouched stubs",
+      "run": "cd labs && CONTRACT_SCHEMA=m5/solution/contract.schema.json VALIDATOR=m5/solution/validator.py uv run python -m unittest m5/starter/test_contract.py >/dev/null 2>&1; echo \"solution=$?\"; CONTRACT_SCHEMA=m5/supplied/contract-stub.schema.json VALIDATOR=m5/supplied/validator-stub.py uv run python -m unittest m5/starter/test_contract.py >/dev/null 2>&1; echo \"stubs=$?\"",
+      "assert": {
+        "matches": "solution=0\\s+stubs=1\\s*$"
+      },
+      "hint": "A file in m5/solution, m5/supplied or m5/starter/test_contract.py was changed. Restore them from the repository. Your own files are m5/starter/contract.schema.json and m5/starter/validator.py: test them with uv run python -m unittest m5/starter/test_contract.py"
+    },
+    {
+      "id": "m5-references-valid",
+      "describe": "The kit's validator accepts the reference answer of inc-0001 to inc-0004",
+      "run": "cd labs && for i in 1 2 3 4; do uv run ft contract validate shared/bundles/seed/inc-000$i/reference/answer.json --bundle inc-000$i >/dev/null 2>&1; echo \"exit=$?\"; done",
+      "assert": {
+        "matches": "exit=0\\s+exit=0\\s+exit=0\\s+exit=0\\s*$"
+      },
+      "hint": "Run: uv run ft contract validate shared/bundles/seed/inc-0001/reference/answer.json --bundle inc-0001 and read the problems. The files in project/tasks/k8s-rca or shared/bundles were changed: restore them from the repository."
+    },
+    {
+      "id": "m5-supplied-cases",
+      "describe": "Each answer in m5/supplied/cases gets its recorded verdict from the kit's validator",
+      "run": "cd labs && uv run python -c \"import json,subprocess,pathlib; d=pathlib.Path('m5/supplied/cases'); e=json.loads((d/'expected.json').read_text()); bad=sum(subprocess.run(['uv','run','ft','contract','validate',str(d/n),'--bundle','inc-0001'],capture_output=True).returncode != (0 if v=='valid' else 1) for n,v in e.items()); print('cases=%d wrong=%d' % (len(e), bad))\"",
+      "assert": {
+        "matches": "cases=[1-9][0-9]* wrong=0\\s*$"
+      },
+      "hint": "A file in m5/supplied/cases or the kit's schema was changed. Restore them from the repository."
+    },
+    {
+      "id": "m5-three-cases",
+      "describe": "Your three cases exist and each one is refused by the validator with exit 1",
+      "run": "cd labs && for i in 1 2 3; do uv run ft contract validate m5/work/case-$i.json --bundle inc-0001 >/dev/null 2>&1; echo \"exit=$?\"; done",
+      "assert": {
+        "matches": "exit=1\\s+exit=1\\s+exit=1\\s*$"
+      },
+      "hint": "Make three files in m5/work: case-1.json (a symptom as the cause code), case-2.json (cites E9) and case-3.json (insufficient-evidence with a cause code and no unknowns). Each must exit 1 under: uv run ft contract validate m5/work/case-1.json --bundle inc-0001. Exit 2 means the file is missing or is not JSON."
+    },
+    {
+      "id": "m5-work-valid",
+      "describe": "Your work files are valid JSON",
+      "run": "cd labs && uv run ft check m5/work >/dev/null 2>&1; echo \"exit=$?\"",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Run: uv run ft check m5/work and fix the file it names."
+    }
+  ]
+}

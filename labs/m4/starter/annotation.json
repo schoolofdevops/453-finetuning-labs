@@ -1,0 +1,14 @@
+{
+  "schema": "annotation/1",
+  "bundle_id": "",
+  "verdict": "",
+  "symptom": "",
+  "decisive": [
+    {
+      "id": "",
+      "line": ""
+    }
+  ],
+  "probable_cause": "",
+  "missing": ""
+}

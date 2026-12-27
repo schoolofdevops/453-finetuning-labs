@@ -1,0 +1,30 @@
+{
+  "schema": "reference/1",
+  "answer": {
+    "schema": "answer/1",
+    "verdict": "diagnosed",
+    "cause_code": "image.tag-not-found",
+    "component": { "kind": "Deployment", "name": "tracking-api", "namespace": "quayside" },
+    "evidence_ids": ["E1", "E4"],
+    "confidence": "high",
+    "unknowns": [],
+    "next_check": "Read the image name in the Deployment and compare it with the tags the registry really has: kubectl -n quayside get deployment tracking-api -o jsonpath='{.spec.template.spec.containers[0].image}'"
+  },
+  "acceptable": [],
+  "decisive_ids": ["E1", "E4"],
+  "supporting_ids": ["E2", "E3"],
+  "claims": [
+    {
+      "claim": "The image cannot be pulled because the registry has no image with that name and tag.",
+      "evidence": [ { "id": "E1", "contains": "Failed to pull image \"python:3.12-alpne\": rpc error: code = NotFound" } ]
+    },
+    {
+      "claim": "The Deployment asks for python:3.12-alpne; the tag is a misspelling of 3.12-alpine, which the healthy Pod runs.",
+      "evidence": [ { "id": "E4", "contains": "image: python:3.12-alpne" }, { "id": "E1", "contains": "Container image \"python:3.12-alpine\" already present on machine" } ]
+    },
+    {
+      "claim": "The container never started: it waits in ImagePullBackOff with no restarts, and there is no log.",
+      "evidence": [ { "id": "E2", "contains": "Reason:       ImagePullBackOff" }, { "id": "E2", "contains": "Restart Count:  0" }, { "id": "E3", "contains": "is waiting to start: trying and failing to pull image" } ]
+    }
+  ]
+}

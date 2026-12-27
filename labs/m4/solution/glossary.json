@@ -1,0 +1,55 @@
+{
+  "schema": "glossary/1",
+  "terms": [
+    {
+      "term": "Pod",
+      "meaning": "A Pod is the smallest unit Kubernetes runs: one or more containers started together on one machine.",
+      "seen_in": "inc-0001 E2"
+    },
+    {
+      "term": "container",
+      "meaning": "A container is one running program packaged with everything it needs, started from an image.",
+      "seen_in": "inc-0001 E2"
+    },
+    {
+      "term": "image",
+      "meaning": "An image is the packaged, read-only copy of a program that a container is started from.",
+      "seen_in": "inc-0001 E2"
+    },
+    {
+      "term": "Deployment",
+      "meaning": "A Deployment is the instruction that tells Kubernetes which program to run, how many copies, and with what settings.",
+      "seen_in": "inc-0001 E4"
+    },
+    {
+      "term": "environment variable",
+      "meaning": "An environment variable is a named setting handed to a program when it starts, such as a database address.",
+      "seen_in": "inc-0001 E3"
+    },
+    {
+      "term": "event",
+      "meaning": "An event is a short note that Kubernetes records when something happens to a Pod, such as a failed start.",
+      "seen_in": "inc-0001 E1"
+    },
+    {
+      "term": "readiness probe",
+      "meaning": "A readiness probe is a regular check that asks the program whether it is ready to receive requests.",
+      "seen_in": "inc-0002 E1"
+    },
+    {
+      "term": "CrashLoopBackOff",
+      "meaning": "CrashLoopBackOff means a container keeps stopping and Kubernetes waits longer before each new start.",
+      "seen_in": "inc-0001 E2"
+    },
+    {
+      "term": "Service",
+      "meaning": "A Service gives a group of Pods one steady address, and sends requests to whichever Pods match it.",
+      "seen_in": "inc-0003 E2"
+    },
+    {
+      "term": "label and selector",
+      "meaning": "A label is a name=value tag on an object, and a selector is the rule a Service uses to pick objects with a matching label.",
+      "seen_in": "inc-0003 E2 and E3"
+    }
+  ]
+}

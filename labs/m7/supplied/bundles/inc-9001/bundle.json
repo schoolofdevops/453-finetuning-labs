@@ -1,0 +1,24 @@
+{
+  "schema": "bundle/1",
+  "bundle_id": "inc-9001",
+  "blueprint_id": "bp-001",
+  "task": "k8s-rca",
+  "case_type": "fault",
+  "family": "config",
+  "mechanism": "config.missing-env-var",
+  "split": "train",
+  "captured": {
+    "tool": "kind",
+    "kubernetes": "v1.37.0",
+    "points_s": [
+      120
+    ]
+  },
+  "source": "supplied fixture: inc-0001 with fake secret-looking values added",
+  "licence": "CC-BY-4.0",
+  "review": {
+    "status": "draft",
+    "by": null,
+    "on": "2026-12-27"
+  }
+}

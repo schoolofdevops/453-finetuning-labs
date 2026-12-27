@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "required": ["schema", "dataset", "sha256", "archive", "opened", "verified"],
+  "properties": {
+    "schema": {"const": "sealed/1"},
+    "dataset": {"type": "string", "minLength": 1},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "archive": {"type": "string", "minLength": 1},
+    "opened": {"const": false},
+    "verified": {"type": ["boolean", "null"]}
+  }
+}

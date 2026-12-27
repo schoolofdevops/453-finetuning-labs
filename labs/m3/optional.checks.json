@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "id": "m3-opt-templates-compared",
+      "describe": "Both answers of the wrong-template comparison were saved",
+      "run": "cd labs && test -s m3/work/wrong-template.txt && test -s m3/work/right-template.txt && echo \"both saved\"",
+      "assert": {
+        "contains": "both saved"
+      },
+      "hint": "Send each template text with: uv run python m3/starter/bakeoff.py base --raw <file> | tee m3/work/wrong-template.txt (and right-template.txt)."
+    },
+    {
+      "id": "m3-opt-shortlist",
+      "describe": "Your shortlist is valid JSON and lists at least two candidates",
+      "run": "cd labs && uv run python -c \"import json; d = json.load(open('m3/work/shortlist.json')); print('candidates=%d' % len(d['candidates']))\"",
+      "assert": {
+        "matches": "candidates=([2-9]|\\d{2,})"
+      },
+      "hint": "Copy m3/starter/shortlist.json to m3/work/ and fill in at least two candidates. Check it with: uv run ft check m3/work"
+    }
+  ]
+}

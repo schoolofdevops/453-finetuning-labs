@@ -1,0 +1,24 @@
+{
+  "schema": "bundle/1",
+  "bundle_id": "inc-7013",
+  "blueprint_id": "bp-v03",
+  "task": "k8s-rca",
+  "case_type": "fault",
+  "family": "probes",
+  "mechanism": "probes.readiness-wrong-port",
+  "split": "val",
+  "captured": {
+    "tool": "kind",
+    "kubernetes": "v1.37.0",
+    "points_s": [
+      90
+    ]
+  },
+  "source": "injected",
+  "licence": "CC-BY-4.0",
+  "review": {
+    "status": "draft",
+    "by": null,
+    "on": "2026-12-26"
+  }
+}

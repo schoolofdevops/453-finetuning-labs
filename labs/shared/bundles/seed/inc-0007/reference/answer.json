@@ -1,0 +1,34 @@
+{
+  "schema": "reference/1",
+  "answer": {
+    "schema": "answer/1",
+    "verdict": "diagnosed",
+    "cause_code": "resources.memory-limit-too-low",
+    "component": { "kind": "Deployment", "name": "tracking-api", "namespace": "quayside" },
+    "evidence_ids": ["E2", "E4"],
+    "confidence": "high",
+    "unknowns": [],
+    "next_check": "Compare the container's memory limit with what the service needs at startup: kubectl -n quayside get deployment tracking-api -o jsonpath='{.spec.template.spec.containers[0].resources}'"
+  },
+  "acceptable": [],
+  "decisive_ids": ["E2", "E4"],
+  "supporting_ids": ["E1", "E3"],
+  "claims": [
+    {
+      "claim": "The container is killed for using more memory than it is allowed: the reason is OOMKilled and the exit code is 137.",
+      "evidence": [ { "id": "E2", "contains": "Reason:       OOMKilled" }, { "id": "E2", "contains": "Exit Code:    137" } ]
+    },
+    {
+      "claim": "The container's memory limit is 64Mi.",
+      "evidence": [ { "id": "E2", "contains": "memory:  64Mi" }, { "id": "E4", "contains": "memory: 64Mi" } ]
+    },
+    {
+      "claim": "The Deployment tells the service to warm a 256 MB cache at startup, four times the limit.",
+      "evidence": [ { "id": "E4", "contains": "name: CACHE_WARM_MB" }, { "id": "E4", "contains": "value: \"256\"" } ]
+    },
+    {
+      "claim": "It is killed within a second or two of each start and restarted, so it is never ready.",
+      "evidence": [ { "id": "E2", "contains": "Restart Count:  4" }, { "id": "E1", "contains": "Back-off restarting failed container tracking-api" } ]
+    }
+  ]
+}

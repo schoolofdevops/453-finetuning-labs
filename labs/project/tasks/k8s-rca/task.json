@@ -1,0 +1,118 @@
+{
+  "schema": "task/1",
+  "task_id": "k8s-rca",
+  "kinds": [
+    "diagnose",
+    "rca"
+  ],
+  "contract": "contract.schema.json",
+  "taxonomy": "taxonomy.json",
+  "metrics": [
+    "joint_accuracy",
+    "component_accuracy",
+    "cause_accuracy",
+    "macro_f1",
+    "evidence_precision",
+    "evidence_recall",
+    "abstention_rate",
+    "healthy_false_positive_rate",
+    "overconfidence_rate",
+    "valid_rate"
+  ],
+  "primary_metric": "joint_accuracy",
+  "group_key": "blueprint_id",
+  "rules": "rules.json",
+  "scorer": "scorer.py",
+  "criteria": "criteria.json",
+  "records": {
+    "builder": "build.py",
+    "redaction": "redaction.json",
+    "targets": {
+      "diagnose": "contract.schema.json",
+      "rca": "rca.schema.json",
+      "classify": "classify.schema.json",
+      "extract": "extract.schema.json"
+    },
+    "prompts": {
+      "diagnose": "contract-v1",
+      "rca": "rca-v1",
+      "classify": "classify-v1",
+      "extract": "extract-v1"
+    },
+    "cite_fields": [
+      "evidence_ids",
+      "evidence_id"
+    ],
+    "quotes": [
+      {
+        "quote": "quote",
+        "from": "evidence_id"
+      }
+    ]
+  },
+  "dataset": {
+    "normalise": "normalise.json",
+    "support": "support.json"
+  },
+  "systems": {
+    "B0": {
+      "prompt": "plain-v1"
+    },
+    "B1": {
+      "prompt": "engineered-v1"
+    },
+    "B2": {
+      "prompt": "engineered-v1",
+      "retrieval": true
+    },
+    "B3": {
+      "prompt": "engineered-v1",
+      "tools": [
+        "find_error_lines",
+        "pod_status",
+        "event_reasons"
+      ]
+    },
+    "B4": {
+      "prompt": "engineered-v1",
+      "retrieval": true,
+      "tools": [
+        "find_error_lines",
+        "pod_status",
+        "event_reasons"
+      ]
+    }
+  },
+  "retrieval": {
+    "docs": "shared/docs",
+    "k": 3,
+    "passage_chars": 900,
+    "error_patterns": [
+      "Warning",
+      "Error",
+      "ERROR",
+      "error",
+      "Failed",
+      "BackOff",
+      "Back-off",
+      "OOMKilled",
+      "not found",
+      "not set",
+      "refused",
+      "denied",
+      "unable",
+      "invalid",
+      "CrashLoop",
+      "ImagePull",
+      "ErrImage",
+      "Pending",
+      "FailedScheduling",
+      "Terminated",
+      "Exit Code"
+    ]
+  },
+  "tools": {
+    "file": "tools/helpers.py",
+    "chars": 1200
+  }
+}

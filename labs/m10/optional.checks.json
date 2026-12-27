@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "id": "m10-opt-helper",
+      "describe": "Your own helper loads, keeps the read-only rule, and names the missing selector pair on a Service whose selector does not match",
+      "run": "cd labs && uv run ft tools run selector_vs_labels --bundle inc-7006 --file m10/work/my_helper.py",
+      "assert": {
+        "matches": "does not carry: name=tracking-api"
+      },
+      "hint": "Edit m10/work/my_helper.py so selector_vs_labels returns the selector pairs the Pod labels do not carry."
+    },
+    {
+      "id": "m10-opt-helper-reference",
+      "describe": "The reference helper gives the same answer on the supplied incident, and the empty starter does not",
+      "run": "cd labs && uv run ft tools run selector_vs_labels --bundle inc-7006 --file m10/solution/my_helper.py | grep -c 'does not carry'; uv run ft tools run selector_vs_labels --bundle inc-7006 --file m10/starter/my_helper.py | grep -c 'does not carry'; true",
+      "assert": {
+        "matches": "^1\\s+0\\s*$"
+      },
+      "hint": "The reference or starter helper was edited. Restore it from the repository."
+    }
+  ]
+}

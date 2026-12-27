@@ -1,0 +1,14 @@
+{
+  "schema": "annotation/1",
+  "bundle_id": "inc-0004",
+  "verdict": "insufficient-evidence",
+  "symptom": "The tracking-api container exits with code 1 and is restarted.",
+  "decisive": [
+    {
+      "id": "E2",
+      "line": "Exit Code:    1"
+    }
+  ],
+  "probable_cause": "",
+  "missing": "The container's own log, which would say why it exits, is not in the evidence."
+}

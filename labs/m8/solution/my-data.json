@@ -1,0 +1,21 @@
+{
+  "schema": "my-data/1",
+  "task": "Sort support tickets by urgency",
+  "negative_cases": [
+    {
+      "name": "A ticket with no plan name",
+      "what_is_missing_or_misleading": "Urgency depends on the customer's plan and the ticket does not say which plan",
+      "right_answer": "Ask which plan the customer is on before choosing an urgency"
+    },
+    {
+      "name": "A thank-you note that mentions an outage",
+      "what_is_missing_or_misleading": "It reads like an angry ticket but the outage is over",
+      "right_answer": "low"
+    }
+  ],
+  "changes_between_captures": "Ticket numbers, timestamps and the agent's name",
+  "group_that_stays_whole": "All tickets from one customer's one incident",
+  "data_owner": "The support team lead; ask before any export",
+  "rights": "Customers agreed to analysis of their tickets, not to training; legal must confirm before training",
+  "teacher_model_rule": "It may reword a reviewed reply; it may not change an urgency label or add a fact about a customer"
+}

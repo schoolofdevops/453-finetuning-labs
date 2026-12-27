@@ -1,0 +1,13 @@
+{
+  "schema": "my-domain/1",
+  "task": "",
+  "terms": [
+    {
+      "term": "",
+      "meaning": ""
+    }
+  ],
+  "who_decides_correct": "",
+  "who_owns_the_examples": "",
+  "what_counts_as_not_enough_evidence": ""
+}

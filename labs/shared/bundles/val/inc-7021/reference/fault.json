@@ -1,0 +1,12 @@
+{
+  "schema": "fault/1",
+  "blueprint_id": "bp-v01",
+  "mechanism": "config.missing-env-var",
+  "component": {
+    "kind": "Deployment",
+    "name": "tracking-api",
+    "namespace": "harbour"
+  },
+  "fault": "The Deployment sets LABEL_PRINTER_ADDR. The service reads LABEL_PRINTER_URL, finds it unset and exits at startup.",
+  "repair": "Rename the variable to LABEL_PRINTER_URL in the Deployment (healthy.yaml)."
+}

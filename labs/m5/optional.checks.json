@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "id": "m5-opt-model-answers",
+      "describe": "Ten answers from the base model are saved in m5/work",
+      "run": "cd labs && n=0; for i in 1 2 3 4 5 6 7 8 9 10; do test -s m5/work/model-$i.json && n=$((n+1)); done; echo \"models=$n\"",
+      "assert": {
+        "matches": "models=10\\s*$"
+      },
+      "hint": "Start the server with: uv run ft serve, then for N from 1 to 10 run: uv run ft ask --bundle inc-0001 --prompt contract-v1 --temperature 0.8 --seed N > m5/work/model-N.json"
+    },
+    {
+      "id": "m5-opt-my-contract",
+      "describe": "Your own contract file exists and is valid",
+      "run": "cd labs && uv run ft check m5/work >/dev/null 2>&1; echo \"ft_check=$?\"; test -f m5/work/my-contract.json && echo \"my-contract present\"",
+      "assert": {
+        "matches": "ft_check=0\\s+my-contract present\\s*$"
+      },
+      "hint": "Copy m5/starter/my-contract.json to m5/work/my-contract.json, fill in every field, then run: uv run ft check m5/work"
+    }
+  ]
+}

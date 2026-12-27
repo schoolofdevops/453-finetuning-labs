@@ -1,0 +1,33 @@
+{
+  "schema": "evidence/1",
+  "items": [
+    {
+      "id": "E1",
+      "kind": "events",
+      "path": "E1-events.txt",
+      "captured_s": 90,
+      "lines": 15
+    },
+    {
+      "id": "E2",
+      "kind": "describe-service",
+      "path": "E2-describe-service.txt",
+      "captured_s": 90,
+      "lines": 16
+    },
+    {
+      "id": "E3",
+      "kind": "describe-pod",
+      "path": "E3-describe-pod.txt",
+      "captured_s": 90,
+      "lines": 67
+    },
+    {
+      "id": "E4",
+      "kind": "manifest",
+      "path": "E4-manifest.yaml",
+      "captured_s": 90,
+      "lines": 21
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "reworded/1",
+  "bundle_id": "inc-0001",
+  "model": "supplied",
+  "original": {
+    "unknowns": [],
+    "next_check": "Compare the environment variable names in the tracking-api Deployment with the names the service reads at startup: kubectl -n quayside get deployment tracking-api -o yaml"
+  },
+  "reworded": {
+    "unknowns": [],
+    "next_check": "Set TRACKING_URL_V2 on the tracking-api Deployment and read E7 for the reason: kubectl -n quayside get deployment tracking-api -o yaml"
+  }
+}

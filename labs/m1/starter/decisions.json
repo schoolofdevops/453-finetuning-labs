@@ -1,0 +1,11 @@
+{
+  "schema": "decisions/1",
+  "decisions": [
+    { "id": "R1", "fix": "fine-tuning", "reason": "The model does not know our policy, so train it on the policy documents." },
+    { "id": "R2", "fix": "", "reason": "" },
+    { "id": "R3", "fix": "", "reason": "" },
+    { "id": "R4", "fix": "", "reason": "" },
+    { "id": "R5", "fix": "", "reason": "" },
+    { "id": "R6", "fix": "", "reason": "" }
+  ]
+}

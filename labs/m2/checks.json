@@ -1,0 +1,85 @@
+{
+  "checks": [
+    {
+      "id": "m2-pins",
+      "describe": "The pinned settings load and the tools for this module are installed",
+      "run": "cd labs && uv run ft pins --module m2; echo \"exit=$?\"",
+      "assert": {
+        "matches": "probe `llama-server --version`[\\s\\S]*context_tokens[\\s\\S]*exit=0"
+      },
+      "hint": "Install llama.cpp as the Environment page describes, then run: uv run ft pins --module m2"
+    },
+    {
+      "id": "m2-model-file",
+      "describe": "The base model file is present and matches its checksum",
+      "run": "cd labs && bash m2/setup.sh",
+      "assert": {
+        "contains": "model file verified"
+      },
+      "hint": "Run bash m2/setup.sh from labs/. It downloads the model and verifies it."
+    },
+    {
+      "id": "m2-kit-tests",
+      "describe": "The toolkit's own tests pass",
+      "run": "cd labs && uv run python -m unittest discover -s project/tests 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^OK$"
+      },
+      "hint": "Run: uv run python -m unittest discover -s project/tests and read the first failure."
+    },
+    {
+      "id": "m2-client-tests",
+      "describe": "The client tests pass on the completed client",
+      "run": "cd labs && CLIENT=m2/solution/client.py uv run python -m unittest m2/starter/test_client.py 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^OK$"
+      },
+      "hint": "m2/solution/client.py or m2/starter/test_client.py was changed. Restore both from the repository."
+    },
+    {
+      "id": "m2-render",
+      "describe": "Only the evidence folder of an incident reaches the model",
+      "run": "cd labs && uv run ft ask --bundle inc-0001 --dry-run | grep -c -E '^\\[E[1-4]\\] |Rename the variable|What happened'",
+      "assert": {
+        "matches": "^4$"
+      },
+      "hint": "The four headers [E1] to [E4] must be printed, and no text from reference/ or teaching/."
+    },
+    {
+      "id": "m2-answers",
+      "describe": "Both answers were saved and they differ",
+      "run": "cd labs && test -s m2/work/answer-full.txt && test -s m2/work/answer-cut.txt && ! cmp -s m2/work/answer-full.txt m2/work/answer-cut.txt && echo differ",
+      "assert": {
+        "contains": "differ"
+      },
+      "hint": "Run both ft ask commands of the lab with | tee, first on inc-0001 and then on your edited copy."
+    },
+    {
+      "id": "m2-cut",
+      "describe": "The decisive line is gone from the copy and still in the recorded incident",
+      "run": "cd labs && echo \"copy=$(grep -c 'is not set' m2/work/inc-0001-cut/evidence/E3-logs.txt) original=$(grep -c 'is not set' shared/bundles/seed/inc-0001/evidence/E3-logs.txt)\"",
+      "assert": {
+        "contains": "copy=0 original=1"
+      },
+      "hint": "Delete the line ending in 'TRACKING_DB_URL is not set' from m2/work/inc-0001-cut/evidence/E3-logs.txt, not from shared/."
+    },
+    {
+      "id": "m2-check",
+      "describe": "Every JSON file in the work folder is well formed",
+      "run": "cd labs && uv run ft check m2/work; echo \"exit=$?\"",
+      "assert": {
+        "matches": "0 invalid[\\s\\S]*exit=0"
+      },
+      "hint": "Run: uv run ft check m2/work and repair the file it names."
+    },
+    {
+      "id": "m2-server-stopped",
+      "describe": "No model server is left running",
+      "run": "cd labs && uv run ft serve --status",
+      "assert": {
+        "contains": "not running"
+      },
+      "hint": "Stop the server: uv run ft serve --stop"
+    }
+  ]
+}

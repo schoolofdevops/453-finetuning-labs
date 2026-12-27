@@ -1,0 +1,24 @@
+{
+  "schema": "bundle/1",
+  "bundle_id": "inc-0003",
+  "blueprint_id": "bp-003",
+  "task": "k8s-rca",
+  "case_type": "fault",
+  "family": "service-networking",
+  "mechanism": "service-networking.selector-mismatch",
+  "split": "train",
+  "captured": {
+    "tool": "kind",
+    "kubernetes": "v1.37.0",
+    "points_s": [
+      120
+    ]
+  },
+  "source": "injected",
+  "licence": "CC-BY-4.0",
+  "review": {
+    "status": "draft",
+    "by": null,
+    "on": "2026-12-25"
+  }
+}

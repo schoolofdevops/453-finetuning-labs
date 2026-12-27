@@ -1,0 +1,12 @@
+{
+  "schema": "fault/1",
+  "blueprint_id": "bp-001",
+  "mechanism": "config.missing-env-var",
+  "component": {
+    "kind": "Deployment",
+    "name": "tracking-api",
+    "namespace": "quayside"
+  },
+  "fault": "The Deployment sets TRACKING_DATABASE_URL. The service reads TRACKING_DB_URL, finds it unset and exits at startup.",
+  "repair": "Rename the variable to TRACKING_DB_URL in the Deployment (healthy.yaml)."
+}

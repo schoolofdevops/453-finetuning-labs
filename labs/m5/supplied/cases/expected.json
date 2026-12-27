@@ -1,0 +1,8 @@
+{
+  "valid.json": "valid",
+  "symptom-as-cause.json": "invalid",
+  "missing-evidence.json": "invalid",
+  "healthy-with-cause.json": "invalid",
+  "no-evidence.json": "invalid",
+  "bad-confidence.json": "invalid"
+}

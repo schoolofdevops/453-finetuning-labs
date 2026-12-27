@@ -1,0 +1,61 @@
+{
+  "schema": "reference/1",
+  "answer": {
+    "schema": "answer/1",
+    "verdict": "diagnosed",
+    "cause_code": "image.tag-not-found",
+    "component": {
+      "kind": "Deployment",
+      "name": "tracking-api",
+      "namespace": "fleet"
+    },
+    "evidence_ids": [
+      "E1",
+      "E4"
+    ],
+    "confidence": "high",
+    "unknowns": [],
+    "next_check": "Read the image name in the Deployment and compare it with the tags the registry really has: kubectl -n fleet get deployment tracking-api -o jsonpath='{.spec.template.spec.containers[0].image}'"
+  },
+  "acceptable": [],
+  "decisive_ids": [
+    "E1",
+    "E4"
+  ],
+  "supporting_ids": [
+    "E2"
+  ],
+  "claims": [
+    {
+      "claim": "The image cannot be pulled because the registry has no image with that name and tag.",
+      "evidence": [
+        {
+          "id": "E1",
+          "contains": "Failed to pull image \"python:3.99-alpine\": rpc error: code = NotFound desc = failed to pull and unpack image \"docker.io/library/python:3.99-alpine\": failed to resolve reference \"docker.io/library/python:3.99-alpine\": docker.io/library/python:3.99-alpine: not found"
+        }
+      ]
+    },
+    {
+      "claim": "The Deployment asks for python:3.99-alpine, a tag the healthy Pod does not use.",
+      "evidence": [
+        {
+          "id": "E4",
+          "contains": "image: python:3.99-alpine"
+        }
+      ]
+    },
+    {
+      "claim": "The container never started: it is waiting on a failed image pull with no restarts.",
+      "evidence": [
+        {
+          "id": "E2",
+          "contains": "Reason:       ErrImagePull"
+        },
+        {
+          "id": "E2",
+          "contains": "Restart Count:  0"
+        }
+      ]
+    }
+  ]
+}

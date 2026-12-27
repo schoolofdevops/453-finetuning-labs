@@ -1,0 +1,4 @@
+deployment "tracking-api" successfully rolled out
+NAME                            READY   STATUS        RESTARTS      AGE
+tracking-api-55696df868-drpr8   1/1     Running       0             2m37s
+tracking-api-6c4bfb8b95-795ds   0/1     Terminating   4 (42s ago)   2m1s

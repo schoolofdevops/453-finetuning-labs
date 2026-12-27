@@ -1,0 +1,18 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+102s        Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+102s        Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-84cddfc7fd from 0 to 1
+102s        Normal    SuccessfulCreate    replicaset/tracking-api-84cddfc7fd    Created pod: tracking-api-84cddfc7fd-dfw46
+102s        Normal    Scheduled           pod/label-printer-544c9ccc69-f8dps    Successfully assigned depot/label-printer-544c9ccc69-f8dps to ft-seed-control-plane
+102s        Normal    Scheduled           pod/tracking-api-84cddfc7fd-dfw46     Successfully assigned depot/tracking-api-84cddfc7fd-dfw46 to ft-seed-control-plane
+102s        Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-f8dps
+101s        Normal    Started             pod/tracking-api-84cddfc7fd-dfw46     Container started
+101s        Warning   Unhealthy           pod/label-printer-544c9ccc69-f8dps    Readiness probe failed: Get "http://10.244.0.47:8080/healthz": dial tcp 10.244.0.47:8080: connect: connection refused
+101s        Normal    Pulled              pod/tracking-api-84cddfc7fd-dfw46     Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+101s        Normal    Created             pod/tracking-api-84cddfc7fd-dfw46     Container created
+101s        Normal    Started             pod/label-printer-544c9ccc69-f8dps    Container started
+101s        Normal    Created             pod/label-printer-544c9ccc69-f8dps    Container created
+101s        Normal    Pulled              pod/label-printer-544c9ccc69-f8dps    Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+96s         Warning   Unhealthy           pod/tracking-api-84cddfc7fd-dfw46     Readiness probe failed: Get "http://10.244.0.48:8080/healthz": dial tcp 10.244.0.48:8080: connect: connection refused
+91s         Warning   FailedScheduling    pod/tracking-api-665b649459-njzjw     0/1 nodes are available: persistentvolumeclaim "parcel-archive" not found. not found
+91s         Normal    SuccessfulCreate    replicaset/tracking-api-665b649459    Created pod: tracking-api-665b649459-njzjw
+91s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-665b649459 from 0 to 1

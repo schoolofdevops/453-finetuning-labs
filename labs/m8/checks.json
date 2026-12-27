@@ -1,0 +1,130 @@
+{
+  "checks": [
+    {
+      "id": "m8-kit-tests",
+      "describe": "The toolkit's own tests pass",
+      "run": "cd labs && uv run python -m unittest discover -s project/tests 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^OK$"
+      },
+      "hint": "Run: uv run python -m unittest discover -s project/tests and read the first failure."
+    },
+    {
+      "id": "m8-practice-set",
+      "describe": "The practice set is exactly what its script makes, and the finished check finds in it one unsupported answer, five groups of duplicates (six extra records, four groups across splits) and seven blueprints in both splits",
+      "run": "cd labs && d=$(mktemp -d) && uv run python m8/supplied/make-practice.py --out $d/again.jsonl >/dev/null && cmp $d/again.jsonl m8/supplied/records-flawed.jsonl && echo reproducible; wc -l < m8/supplied/records-flawed.jsonl | tr -d ' '; uv run ft data check m8/supplied/records-flawed.jsonl --json > $d/c.json; echo \"exit=$?\"; jq -r '[.records, (.support.unsupported|length), .duplicates.groups, .duplicates.extra, .duplicates.across_splits, (.split.leaking|length)] | @tsv' $d/c.json",
+      "assert": {
+        "matches": "^reproducible\\s+31\\s+exit=1\\s+31\\s+1\\s+5\\s+6\\s+4\\s+7\\s*$"
+      },
+      "hint": "A file in m8/supplied was changed. Restore m8/supplied/records-flawed.jsonl and m8/supplied/make-practice.py from the repository."
+    },
+    {
+      "id": "m8-stub-finds-no-duplicates",
+      "describe": "The untouched starter's key finds no duplicates in a set that has six; the completed key finds exactly the five planted groups",
+      "run": "cd labs && d=$(mktemp -d) && jq -c 'select(.record_id != \"inc-3006.diagnose\")' m8/supplied/records-flawed.jsonl > $d/a.jsonl; uv run ft data check $d/a.jsonl --only duplicates --impl m8/supplied/dataset-stub.py >/dev/null 2>&1; echo \"stub=$?\"; uv run ft data check $d/a.jsonl --only duplicates --impl m8/solution/dataset.py --json | jq -c '.duplicates.members'",
+      "assert": {
+        "matches": "^stub=0\\s+\\[\\[\"inc-0001.diagnose\",\"inc-1001.diagnose\",\"inc-1101.diagnose\"\\],\\[\"inc-0003.diagnose\",\"inc-1003.diagnose\"\\],\\[\"inc-0005.diagnose\",\"inc-1005.diagnose\"\\],\\[\"inc-0007.diagnose\",\"inc-1007.diagnose\"\\],\\[\"inc-0009.diagnose\",\"inc-1009.diagnose\"\\]\\]\\s*$"
+      },
+      "hint": "Restore m8/supplied/dataset-stub.py and m8/solution/dataset.py from the repository. Your own file is m8/starter/dataset.py."
+    },
+    {
+      "id": "m8-negative-refused-then-built",
+      "describe": "The untouched starter's ask-for-more answer is refused with nothing written; the completed one is built, equals the kit's, says insufficient-evidence and cites only E1 and E2",
+      "run": "cd labs && d=$(mktemp -d) && uv run ft data negative --impl m8/supplied/dataset-stub.py --bundle inc-0001 --out $d/a.jsonl >/dev/null 2>&1; echo \"stub=$?\"; ls $d | wc -l | tr -d ' '; uv run ft data negative --impl m8/solution/dataset.py --bundle inc-0001 --out $d/s.jsonl >/dev/null && uv run ft data negative --bundle inc-0001 --out $d/k.jsonl >/dev/null && cmp $d/s.jsonl $d/k.jsonl && echo same; jq -r '[.meta.case_type, (.messages[2].content|fromjson|.verdict), (.messages[2].content|fromjson|.evidence_ids|join(\",\"))] | @tsv' $d/s.jsonl",
+      "assert": {
+        "matches": "^stub=1\\s+0\\s+same\\s+insufficient-evidence\\s+insufficient-evidence\\s+E1,E2\\s*$"
+      },
+      "hint": "Restore m8/supplied/dataset-stub.py and m8/solution/dataset.py from the repository."
+    },
+    {
+      "id": "m8-split-refused-then-built",
+      "describe": "The untouched starter's split is refused with nothing written; the completed split equals the kit's byte for byte, has 19 and 6 records and shares no blueprint",
+      "run": "cd labs && d=$(mktemp -d) && jq -c 'select(.record_id != \"inc-3006.diagnose\")' m8/supplied/records-flawed.jsonl > $d/a.jsonl && uv run ft data dedupe --in $d/a.jsonl --out $d/b.jsonl >/dev/null && uv run ft data negative --bundle inc-0001 --out $d/n.jsonl >/dev/null && cat $d/b.jsonl $d/n.jsonl > $d/c.jsonl && uv run ft data split --impl m8/supplied/dataset-stub.py --in $d/c.jsonl --out-dir $d/stub >/dev/null 2>&1; echo \"stub=$?\"; ls $d | grep -c '^stub$'; uv run ft data split --impl m8/solution/dataset.py --in $d/c.jsonl --out-dir $d/s >/dev/null && uv run ft data split --in $d/c.jsonl --out-dir $d/k >/dev/null && cmp $d/s/train.jsonl $d/k/train.jsonl && cmp $d/s/val.jsonl $d/k/val.jsonl && echo same; wc -l < $d/s/train.jsonl | tr -d ' '; wc -l < $d/s/val.jsonl | tr -d ' '; jq -r .blueprint_id $d/s/train.jsonl | sort -u > $d/tb.txt; jq -r .blueprint_id $d/s/val.jsonl | sort -u > $d/vb.txt; comm -12 $d/tb.txt $d/vb.txt | wc -l | tr -d ' '",
+      "assert": {
+        "matches": "^stub=1\\s+0\\s+same\\s+19\\s+6\\s+0\\s*$"
+      },
+      "hint": "Restore m8/supplied/dataset-stub.py and m8/solution/dataset.py from the repository."
+    },
+    {
+      "id": "m8-your-steps",
+      "describe": "Your files have the counts of each step: 30 without the unsupported answer, 24 after deduplication, 1 ask-for-more record, 25 together",
+      "run": "cd labs && for f in no-unsupported deduped negative combined; do wc -l < m8/work/$f.jsonl | tr -d ' '; done; grep -c 'inc-3006' m8/work/no-unsupported.jsonl",
+      "assert": {
+        "matches": "^30\\s+24\\s+1\\s+25\\s+0\\s*$"
+      },
+      "hint": "Run the steps of Parts A to D in order. The first one: jq -c 'select(.record_id != \"inc-3006.diagnose\")' m8/supplied/records-flawed.jsonl > m8/work/no-unsupported.jsonl"
+    },
+    {
+      "id": "m8-your-split",
+      "describe": "Your split has 19 training and 6 validation records from 9 and 3 blueprints, no test records, and is the kit's split of your combined file",
+      "run": "cd labs && jq -c '[.counts, .blueprints]' m8/work/v1/dataset.json; cat m8/work/v1/train.jsonl m8/work/v1/val.jsonl | jq -r .split | sort -u | paste -sd, -; d=$(mktemp -d); uv run ft data split --in m8/work/combined.jsonl --out-dir $d >/dev/null && cmp $d/train.jsonl m8/work/v1/train.jsonl && cmp $d/val.jsonl m8/work/v1/val.jsonl && echo same",
+      "assert": {
+        "matches": "^\\[\\{\"train\":19,\"val\":6,\"test\":0\\},\\{\"train\":9,\"val\":3\\}\\]\\s+train,val\\s+same\\s*$"
+      },
+      "hint": "Write grouped_split in m8/starter/dataset.py, then run: uv run ft data split --impl m8/starter/dataset.py --in m8/work/combined.jsonl --out-dir m8/work/v1"
+    },
+    {
+      "id": "m8-your-files-clean",
+      "describe": "Every check passes on your two files together, with the kit's key and with the completed key",
+      "run": "cd labs && uv run ft data check m8/work/v1/train.jsonl m8/work/v1/val.jsonl >/dev/null 2>&1; echo \"kit=$?\"; uv run ft data check m8/work/v1/train.jsonl m8/work/v1/val.jsonl --impl m8/solution/dataset.py >/dev/null 2>&1; echo \"solution=$?\"",
+      "assert": {
+        "matches": "^kit=0\\s+solution=0\\s*$"
+      },
+      "hint": "Run: uv run ft data check m8/work/v1/train.jsonl m8/work/v1/val.jsonl and read what it names."
+    },
+    {
+      "id": "m8-your-negative",
+      "describe": "Your ask-for-more record is an insufficient-evidence case with no cause, cites only E1 and E2 and names two missing items",
+      "run": "cd labs && jq -r '[.record_id, .meta.case_type, (.messages[2].content|fromjson|.cause_code|tostring), (.messages[2].content|fromjson|.evidence_ids|join(\",\")), (.messages[2].content|fromjson|.unknowns|length)] | @tsv' m8/work/negative.jsonl",
+      "assert": {
+        "matches": "^inc-0001-ask\\.diagnose\\s+insufficient-evidence\\s+null\\s+E1,E2\\s+2\\s*$"
+      },
+      "hint": "Write ask_for_more in m8/starter/dataset.py, then run: uv run ft data negative --impl m8/starter/dataset.py --bundle inc-0001 --out m8/work/negative.jsonl"
+    },
+    {
+      "id": "m8-your-register",
+      "describe": "Your source register passes, the blank template does not, and the completed example does",
+      "run": "cd labs && uv run ft data sources m8/work/report/sources.json >/dev/null 2>&1; echo \"yours=$?\"; uv run ft data sources m8/supplied/sources-template.json >/dev/null 2>&1; echo \"template=$?\"; uv run ft data sources m8/solution/sources.json >/dev/null 2>&1; echo \"solution=$?\"",
+      "assert": {
+        "matches": "^yours=0\\s+template=1\\s+solution=0\\s*$"
+      },
+      "hint": "Fill in m8/starter/sources.json, copy it to m8/work/report/sources.json and run: uv run ft data sources m8/work/report/sources.json"
+    },
+    {
+      "id": "m8-your-card",
+      "describe": "Your dataset card is complete, a card nobody has finished is not, and the completed example is",
+      "run": "cd labs && uv run ft data card --check m8/work/report/dataset-card.md --dataset m8/work/v1/dataset.json >/dev/null 2>&1; echo \"yours=$?\"; d=$(mktemp -d); uv run ft data card --dataset m8/work/v1/dataset.json --sources m8/work/report/sources.json --out $d/c.md >/dev/null && uv run ft data card --check $d/c.md --dataset m8/work/v1/dataset.json >/dev/null 2>&1; echo \"unedited=$?\"; uv run ft data card --check m8/solution/dataset-card.md --dataset m8/work/v1/dataset.json >/dev/null 2>&1; echo \"solution=$?\"",
+      "assert": {
+        "matches": "^yours=0\\s+unedited=1\\s+solution=0\\s*$"
+      },
+      "hint": "Write the four sections of m8/work/report/dataset-card.md, then run: uv run ft data card --check m8/work/report/dataset-card.md --dataset m8/work/v1/dataset.json"
+    },
+    {
+      "id": "m8-no-teaching-text",
+      "describe": "No record in your two files holds a line of a teaching file",
+      "run": "cd labs && uv run ft data check m8/work/v1/train.jsonl m8/work/v1/val.jsonl --only teaching --json | jq -r '\"teaching-found=\\(.teaching.records | length)\"'",
+      "assert": {
+        "matches": "^teaching-found=0\\s*$"
+      },
+      "hint": "A record must be built from evidence/ and reference/answer.json only. Remove whatever reads teaching/."
+    },
+    {
+      "id": "m8-make-data",
+      "describe": "make data builds the records of the twelve incidents and checks them",
+      "run": "cd labs && make data M=m8 >/dev/null 2>&1; echo \"make=$?\"",
+      "assert": {
+        "matches": "^make=0\\s*$"
+      },
+      "hint": "Run: make data M=m8 and read the first line that is not a success."
+    },
+    {
+      "id": "m8-work-valid",
+      "describe": "Your work files are valid",
+      "run": "cd labs && uv run ft check m8/work >/dev/null 2>&1; echo \"exit=$?\"",
+      "assert": {
+        "matches": "^exit=0\\s*$"
+      },
+      "hint": "Run: uv run ft check m8/work and fix the file it names."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "go-decision/1",
+  "decision": "go",
+  "reason": "The best baseline gets 7 of 24 faults right (0.29) against a criterion of 0.75. Retrieval and helper tools did not close the gap, so fine-tuning is worth trying.",
+  "best_system": "B1",
+  "best_joint_accuracy": 0.292,
+  "criterion_value": 0.75,
+  "gap": 0.458,
+  "criteria_provisional": true,
+  "n_incidents": 30
+}

@@ -1,0 +1,94 @@
+{
+  "checks": [
+    {
+      "id": "m11-kit-tests",
+      "describe": "The toolkit's own tests pass",
+      "run": "cd labs && uv run python -m unittest discover -s project/tests 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^OK$"
+      },
+      "hint": "Run: uv run python -m unittest discover -s project/tests and read the first failure."
+    },
+    {
+      "id": "m11-estimate-exact",
+      "describe": "The reference estimate gives fixed numbers on fixed parts: 16 bits for bf16, and 16 bits for the part that is not quantised under nf4 (deterministic)",
+      "run": "cd labs && uv run python -c \"import sys; sys.path.insert(0,'m11/solution'); from memory import estimate_gb as e; p=[{'name':'a','parameters':1000000000,'quantised':False},{'name':'b','parameters':2000000000,'quantised':True}]; print(e(p,'bf16'), e(p,'nf4'))\"",
+      "assert": {
+        "matches": "^6\\.0 3\\.0\\s*$"
+      },
+      "hint": "m11/solution/memory.py was edited. Restore it from the repository."
+    },
+    {
+      "id": "m11-your-estimate",
+      "describe": "Your m11/work/memory.py passes the three test cases, and its nf4 estimate differs from the starter's",
+      "run": "cd labs && uv run python -m unittest m11/work/test_memory.py 2>&1 | tail -n 1; a=$(uv run ft gpu estimate --model base --precision nf4 --impl m11/work/memory.py --json | jq -r .estimated_gb); b=$(uv run ft gpu estimate --model base --precision nf4 --impl m11/starter/memory.py --json | jq -r .estimated_gb); if [ \"$a\" != \"$b\" ]; then echo differs; else echo same; fi",
+      "assert": {
+        "matches": "^OK\\s+differs\\s*$"
+      },
+      "hint": "Copy m11/starter/memory.py to m11/work/memory.py and repair estimate_gb so only the parts marked quantised use 4 bits. Run: uv run python -m unittest m11/work/test_memory.py"
+    },
+    {
+      "id": "m11-starter-pristine",
+      "describe": "The starter still treats every weight as 4-bit under nf4 (a quarter of the 16-bit size)",
+      "run": "cd labs && uv run python -c \"import sys; sys.path.insert(0,'m11/starter'); from memory import estimate_gb as e; p=[{'name':'a','parameters':1000000000,'quantised':False},{'name':'b','parameters':2000000000,'quantised':True}]; print(e(p,'bf16'), e(p,'nf4'))\"",
+      "assert": {
+        "matches": "^6\\.0 1\\.5\\s*$"
+      },
+      "hint": "m11/starter/memory.py was edited. Restore it from the repository; do your work in m11/work/memory.py."
+    },
+    {
+      "id": "m11-session-valid",
+      "describe": "The session file validates as gpu-session/1, was taken on a CUDA GPU, holds an nf4 load with memory above zero and one answer with tokens, and its evidence is measured or supplied",
+      "run": "cd labs && uv run ft check m11/work/report | tail -n 1; jq -r '[.schema, .evidence, .device.class, ([.loads[] | select(.precision == \"nf4\" and .after.allocated_gb > 0)] | length), ([.answers[] | select(.tokens_out > 0)] | length)] | @tsv' m11/work/report/gpu-session.json",
+      "assert": {
+        "matches": "^checked \\d+ files?: 0 invalid\\s+gpu-session/1\\s+(measured|supplied)\\s+cuda-gpu\\s+[1-9]\\d*\\s+[1-9]\\d*\\s*$"
+      },
+      "hint": "Download gpu-session.json from the notebook into m11/work/report/, or copy the supplied one: cp m11/supplied/gpu-session.json m11/work/report/"
+    },
+    {
+      "id": "m11-supplied-session",
+      "describe": "The school's supplied session validates and is marked supplied",
+      "run": "cd labs && uv run ft check m11/supplied | tail -n 1; jq -r .evidence m11/supplied/gpu-session.json",
+      "assert": {
+        "matches": "^checked 1 file: 0 invalid\\s+supplied\\s*$"
+      },
+      "hint": "m11/supplied/gpu-session.json was edited. Restore it from the repository."
+    },
+    {
+      "id": "m11-compare",
+      "describe": "ft gpu compare finds your estimate within 15 percent of the measured memory",
+      "run": "cd labs && uv run ft gpu compare --estimate m11/work/report/estimate.json --session m11/work/report/gpu-session.json >/dev/null; echo exit=$?",
+      "assert": {
+        "matches": "^exit=0\\s*$"
+      },
+      "hint": "Repair estimate_gb, then write the estimate again: uv run ft gpu estimate --model base --precision nf4 --impl m11/work/memory.py --out m11/work/report/estimate.json"
+    },
+    {
+      "id": "m11-nf4-smaller",
+      "describe": "When the session holds both precisions, the nf4 load allocates less than the bf16 load (an ordering, never a number)",
+      "run": "cd labs && jq -r '[.loads[] | {(.precision): .after.allocated_gb}] | add | if (.nf4 != null and .bf16 != null) then (if .nf4 < .bf16 then \"smaller\" else \"not-smaller\" end) else \"one-precision\" end' m11/work/report/gpu-session.json",
+      "assert": {
+        "matches": "^(smaller|one-precision)\\s*$"
+      },
+      "hint": "A 4-bit load should allocate less than a 16-bit load of the same model. Check the session file is the one from this lab."
+    },
+    {
+      "id": "m11-lock",
+      "describe": "Every line of the GPU lock is an exact pin, and every code cell of the notebook starts with ! or %, or is the two-line download",
+      "run": "cd labs && grep -vE '^(#|$)' gpu/requirements.lock | grep -cvE '^[A-Za-z0-9_.-]+==[0-9][0-9A-Za-z.]*$'; jq -r '[.cells[] | select(.cell_type == \"code\") | .source | (if type == \"array\" then join(\"\") else . end) | select((startswith(\"!\") or startswith(\"%\") or startswith(\"from google.colab import files\\nfiles.download(\")) | not)] | length' gpu/notebooks/m11.ipynb; true",
+      "assert": {
+        "matches": "^0\\s+0\\s*$"
+      },
+      "hint": "gpu/requirements.lock or gpu/notebooks/m11.ipynb was edited. Restore it from the repository."
+    },
+    {
+      "id": "m11-work-valid",
+      "describe": "ft check finds every JSON file in m11/work valid",
+      "run": "cd labs && uv run ft check m11/work >/dev/null; echo exit=$?",
+      "assert": {
+        "matches": "^exit=0\\s*$"
+      },
+      "hint": "Run: uv run ft check m11/work and read the first problem it names."
+    }
+  ]
+}

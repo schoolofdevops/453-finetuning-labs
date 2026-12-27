@@ -1,0 +1,49 @@
+{
+  "type": "object",
+  "required": [
+    "schema",
+    "component",
+    "evidence_id",
+    "quote"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "extract/1"
+    },
+    "component": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "kind",
+        "name",
+        "namespace"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "namespace": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^E[0-9]+$"
+    },
+    "quote": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

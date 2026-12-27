@@ -1,0 +1,45 @@
+{
+  "type": "object",
+  "required": ["schema", "candidates", "constraints", "chosen"],
+  "properties": {
+    "schema": {"const": "base-decision/1"},
+    "candidates": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["key", "licence", "parameters", "context_length", "intended_use", "template_marker", "acceptable_answers", "seconds_total"],
+        "properties": {
+          "key": {"enum": ["base", "base-small", "base-alt"]},
+          "licence": {"type": "string", "minLength": 1},
+          "parameters": {"type": "string", "minLength": 1},
+          "context_length": {"type": "string", "minLength": 1},
+          "intended_use": {"type": "string", "minLength": 1},
+          "template_marker": {"type": "string", "minLength": 1},
+          "acceptable_answers": {"type": "integer", "minimum": 0, "maximum": 4},
+          "seconds_total": {"type": "number", "minimum": 0}
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "required": ["hardware", "latency", "privacy", "licence"],
+      "properties": {
+        "hardware": {"type": "string", "minLength": 1},
+        "latency": {"type": "string", "minLength": 1},
+        "privacy": {"type": "string", "minLength": 1},
+        "licence": {"type": "string", "minLength": 1}
+      }
+    },
+    "chosen": {
+      "type": "object",
+      "required": ["key", "revision", "reasons"],
+      "properties": {
+        "key": {"enum": ["base", "base-small", "base-alt"]},
+        "revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "reasons": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+      }
+    }
+  }
+}

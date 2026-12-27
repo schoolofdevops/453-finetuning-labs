@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "finetune-labs"
+version = "0.1.0"
+description = "Laptop environment for the labs of How to Fine-Tune a Model"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+ft = "ftkit.cli:main"
+
+[tool.setuptools]
+packages = ["ftkit", "ftkit.core", "ftkit.schemas"]
+
+[tool.setuptools.package-dir]
+ftkit = "project"
+
+[tool.setuptools.package-data]
+"ftkit.schemas" = ["*.schema.json"]

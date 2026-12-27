@@ -1,0 +1,12 @@
+{
+  "schema": "fault/1",
+  "blueprint_id": "bp-012",
+  "mechanism": "config.wrong-command",
+  "component": {
+    "kind": "Deployment",
+    "name": "tracking-api",
+    "namespace": "quayside"
+  },
+  "fault": "The container command runs /app/tracking.py. The file is /app/tracking_api.py, so the process exits at once.",
+  "repair": "Correct the command (healthy.yaml)."
+}

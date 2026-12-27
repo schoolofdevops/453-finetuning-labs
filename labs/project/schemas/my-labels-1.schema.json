@@ -1,0 +1,51 @@
+{
+  "type": "object",
+  "required": [
+    "schema",
+    "task",
+    "input",
+    "target",
+    "label_source",
+    "why_you_trust_it",
+    "secrets",
+    "risk"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "my-labels/1"
+    },
+    "task": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "label_source": {
+      "enum": [
+        "by-construction",
+        "by-execution",
+        "from-records",
+        "from-expert"
+      ]
+    },
+    "why_you_trust_it": {
+      "type": "string",
+      "minLength": 1
+    },
+    "secrets": {
+      "type": "string",
+      "minLength": 1
+    },
+    "risk": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

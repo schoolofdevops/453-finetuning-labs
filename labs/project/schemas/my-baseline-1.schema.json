@@ -1,0 +1,47 @@
+{
+  "type": "object",
+  "required": [
+    "schema",
+    "task",
+    "baseline",
+    "cost_to_try",
+    "credible_because",
+    "number_to_beat",
+    "what_it_would_miss",
+    "decision_owner"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "my-baseline/1"
+    },
+    "task": {
+      "type": "string",
+      "minLength": 1
+    },
+    "baseline": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cost_to_try": {
+      "type": "string",
+      "minLength": 1
+    },
+    "credible_because": {
+      "type": "string",
+      "minLength": 1
+    },
+    "number_to_beat": {
+      "type": "string",
+      "minLength": 1
+    },
+    "what_it_would_miss": {
+      "type": "string",
+      "minLength": 1
+    },
+    "decision_owner": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

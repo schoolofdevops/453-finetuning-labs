@@ -1,0 +1,19 @@
+{
+  "schema": "dataset/1",
+  "dataset": "pilot",
+  "task": "k8s-rca",
+  "counts": {
+    "train": 0,
+    "val": 60,
+    "test": 0
+  },
+  "sha256": {
+    "train": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "val": "86aa175bd5a02e849bf3d0210659a4808132fc1c7d777b618897ee139464488d"
+  },
+  "built_from": "val blueprints bp-v01..bp-v10 x 3 recordings, bundles inc-7001..inc-7030",
+  "blueprints": {
+    "train": 0,
+    "val": 10
+  }
+}

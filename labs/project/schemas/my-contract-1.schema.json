@@ -1,0 +1,83 @@
+{
+  "type": "object",
+  "required": [
+    "schema",
+    "task",
+    "input",
+    "output_fields",
+    "labels",
+    "cases_a_bad_model_fails"
+  ],
+  "properties": {
+    "schema": {
+      "const": "my-contract/1"
+    },
+    "task": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input": {
+      "type": "string",
+      "minLength": 1
+    },
+    "output_fields": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "allowed_values",
+          "why"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "allowed_values": {
+            "type": "string",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "cases_a_bad_model_fails": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "input",
+          "bad_output",
+          "why_it_must_fail"
+        ],
+        "properties": {
+          "input": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bad_output": {
+            "type": "string",
+            "minLength": 1
+          },
+          "why_it_must_fail": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

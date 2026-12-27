@@ -1,0 +1,31 @@
+{
+  "checks": [
+    {
+      "id": "m9-opt-sketch-schema",
+      "describe": "The project sketch schema accepts the finished example and refuses the empty template",
+      "run": "cd labs && d=$(mktemp -d) && mkdir $d/a $d/b && cp m9/solution/my-baseline.json $d/a/ && cp m9/supplied/my-baseline-empty.json $d/b/ && uv run ft check $d/a | tail -n 1; uv run ft check $d/b 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^checked 1 file: 0 invalid\\s+checked 1 file: 7 invalid\\s*$"
+      },
+      "hint": "A file in m9/supplied or m9/solution was changed. Restore it from the repository."
+    },
+    {
+      "id": "m9-opt-your-sketch",
+      "describe": "If you wrote m9/work/my-baseline.json it passes; if you did not, this check reports none",
+      "run": "cd labs && if [ -f m9/work/my-baseline.json ]; then d=$(mktemp -d) && cp m9/work/my-baseline.json $d/ && uv run ft check $d | tail -n 1; else echo none; fi",
+      "assert": {
+        "matches": "^(none|checked 1 file: 0 invalid)\\s*$"
+      },
+      "hint": "Run uv run ft check m9/work and fill every field of my-baseline.json."
+    },
+    {
+      "id": "m9-opt-shots",
+      "describe": "If you ran the example-count section, there is one file of ten answers for each of 0, 1, 2 and 3 examples; if not, this check reports none",
+      "run": "cd labs && if [ -d m9/work/shots/predictions ]; then for n in 0 1 2 3; do grep -l \"\\\"run_id\\\": \\\"$(jq -r \"select(.kind == \\\"predict\\\" and .prompt.id == \\\"shots-$n\\\") | .run_id\" m9/work/shots/runs/*.json | head -n 1)\\\"\" m9/work/shots/predictions/*.jsonl | head -n 1 | xargs wc -l | awk '{print $1}'; done | tr '\\n' ' '; echo; else echo none; fi",
+      "assert": {
+        "matches": "^(none|10 10 10 10)\\s*$"
+      },
+      "hint": "Run the four ft predict commands of the section again with --limit 10."
+    }
+  ]
+}

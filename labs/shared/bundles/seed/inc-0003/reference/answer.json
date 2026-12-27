@@ -1,0 +1,34 @@
+{
+  "schema": "reference/1",
+  "answer": {
+    "schema": "answer/1",
+    "verdict": "diagnosed",
+    "cause_code": "service-networking.selector-mismatch",
+    "component": { "kind": "Service", "name": "tracking-api", "namespace": "quayside" },
+    "evidence_ids": ["E2", "E3"],
+    "confidence": "high",
+    "unknowns": [],
+    "next_check": "List the Pods that carry the label the Service selects, and expect none: kubectl -n quayside get pods -l app=tracking"
+  },
+  "acceptable": [],
+  "decisive_ids": ["E2", "E3"],
+  "supporting_ids": ["E4"],
+  "claims": [
+    {
+      "claim": "The Service tracking-api selects Pods labelled app=tracking and has no endpoints, so requests to it reach nothing.",
+      "evidence": [ { "id": "E2", "contains": "Selector:                 app=tracking\n" }, { "id": "E2", "contains": "Endpoints:                \n" } ]
+    },
+    {
+      "claim": "The Pod of tracking-api is labelled app=tracking-api, a different value, so the Service does not select it.",
+      "evidence": [ { "id": "E3", "contains": "Labels:           app=tracking-api" } ]
+    },
+    {
+      "claim": "The Pod itself is running and ready, with no restarts; the fault is in the Service, not in the workload.",
+      "evidence": [ { "id": "E3", "contains": "Restart Count:  0" }, { "id": "E3", "contains": "Ready:          True" } ]
+    },
+    {
+      "claim": "The Service manifest holds the wrong selector value.",
+      "evidence": [ { "id": "E4", "contains": "app: tracking\n" } ]
+    }
+  ]
+}
