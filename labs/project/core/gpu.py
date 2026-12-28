@@ -366,6 +366,10 @@ class TorchBackend:
         return peft_model
 
     def parameter_counts(self, handle):
+        # A 4-bit layer stores its weights packed, so p.numel() undercounts it. The library's own count does not.
+        if hasattr(handle, "get_nb_trainable_parameters"):
+            trainable, total = handle.get_nb_trainable_parameters()
+            return int(trainable), int(total)
         trainable = sum(p.numel() for p in handle.parameters() if p.requires_grad)
         return trainable, sum(p.numel() for p in handle.parameters())
 

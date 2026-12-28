@@ -173,5 +173,34 @@ class Compare(unittest.TestCase):
         self.assertEqual([r["precision"] for r in rows], ["nf4", "bf16"])
 
 
+
+class ParameterCounts(unittest.TestCase):
+    """A 4-bit layer stores packed weights, so counting tensor elements undercounts the model."""
+
+    class Packed:
+        def get_nb_trainable_parameters(self):
+            return 17432576, 1738007552
+
+        def parameters(self):
+            raise AssertionError("the library count must be used when the model offers one")
+
+    class Param:
+        def __init__(self, n, grad):
+            self.n, self.requires_grad = n, grad
+
+        def numel(self):
+            return self.n
+
+    class Plain:
+        def parameters(self):
+            return [ParameterCounts.Param(10, True), ParameterCounts.Param(90, False)]
+
+    def test_library_count_wins(self):
+        self.assertEqual(gpu.TorchBackend().parameter_counts(self.Packed()), (17432576, 1738007552))
+
+    def test_plain_model_counts_elements(self):
+        self.assertEqual(gpu.TorchBackend().parameter_counts(self.Plain()), (10, 100))
+
+
 if __name__ == "__main__":
     unittest.main()
