@@ -1,0 +1,13 @@
+{
+  "schema": "label-report/1",
+  "record_id": "inc-0001.diagnose",
+  "evidence": "supplied",
+  "total_tokens": 3943,
+  "ignored_tokens": 3826,
+  "counted_tokens": 117,
+  "counted_percent": 2.97,
+  "boundary": {
+    "last_ignored": " name: app<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "first_counted": "{\"schema\": \"answer/1\", \"verdict\":"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "train-config/1",
+  "model": "base",
+  "load": "nf4",
+  "records": "m12/supplied/train-16.jsonl",
+  "out": "m12/work/adapter-16",
+  "adapter": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.0,
+    "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+  },
+  "epochs": 10,
+  "learning_rate": 0.0002,
+  "batch_size": 1,
+  "grad_accum": 1,
+  "max_seq_len": 6144,
+  "gradient_checkpointing": true,
+  "seed": 453
+}

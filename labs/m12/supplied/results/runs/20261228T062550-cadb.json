@@ -1,0 +1,54 @@
+{
+  "schema": "run/1",
+  "run_id": "20261228T062550-cadb",
+  "kind": "predict",
+  "module": "m12",
+  "evidence": "supplied",
+  "system": "F0",
+  "model": {
+    "key": "base",
+    "repo": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "adapter_sha256": "e5f48142df5cb40cd928cd063a351dc226b6c67be261825ac3bfee466e7e87db",
+    "precision": "nf4",
+    "runtime": "transformers 5.24.1"
+  },
+  "dataset": {
+    "dataset": null,
+    "split": "train",
+    "records": 16,
+    "records_sha256": "3e995f198985b66f51c7b41c15f89b7924c8ce073a926adaf21057c1564744f1"
+  },
+  "prompt": {
+    "id": "contract-v1",
+    "file": "tasks/k8s-rca/prompts/contract-v1.md",
+    "sha256": "b614fc13c0a66b449431f306e964482388629aac58e616a09d680e7d9900c389"
+  },
+  "decoding": {
+    "temperature": 0,
+    "top_p": 1,
+    "max_new_tokens": 512,
+    "seed": 453
+  },
+  "limits": {
+    "max_input_tokens": 7168,
+    "context_tokens": 8192
+  },
+  "template": {
+    "source": "tokenizer",
+    "sha256": null
+  },
+  "retrieval": null,
+  "tools": [],
+  "device": {
+    "class": "cuda-gpu",
+    "name": "Tesla T4",
+    "memory_gb": 15.64
+  },
+  "timing": {
+    "wall_s": 265.3,
+    "per_answer_s": 16.6,
+    "peak_memory_gb": 3.129
+  },
+  "train": null
+}

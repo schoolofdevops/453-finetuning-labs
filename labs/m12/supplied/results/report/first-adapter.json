@@ -1,0 +1,36 @@
+{
+  "schema": "adapter-report/1",
+  "evidence": "supplied",
+  "runs": [
+    {
+      "run_id": "20261228T061335-e9de",
+      "load": "nf4",
+      "r": 16,
+      "trainable_parameters": 17432576,
+      "steps": 160,
+      "first_epoch_mean_loss": 0.91724,
+      "last_epoch_mean_loss": 0.00145,
+      "wall_s": 721.6,
+      "peak_memory_gb": 12.436
+    }
+  ],
+  "seen": {
+    "file": "F0-train-20261228T062550-cadb.json",
+    "n": 16,
+    "joint_accuracy": 1.0,
+    "valid_rate": 1.0,
+    "abstention_rate": 1.0,
+    "healthy_false_positive_rate": 0.0,
+    "word_for_word": 16
+  },
+  "unseen": {
+    "file": "F0-val-20261228T063029-c431.json",
+    "n": 16,
+    "joint_accuracy": 0.8571428571428571,
+    "valid_rate": 1.0,
+    "abstention_rate": 1.0,
+    "healthy_false_positive_rate": 0.0,
+    "word_for_word": 5
+  },
+  "created": "2026-12-28T06:39:33Z"
+}

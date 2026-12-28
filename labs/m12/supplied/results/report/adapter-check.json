@@ -1,0 +1,32 @@
+{
+  "schema": "adapter-check/1",
+  "evidence": "supplied",
+  "bundle_id": "inc-7001",
+  "adapter_sha256": "e5f48142df5cb40cd928cd063a351dc226b6c67be261825ac3bfee466e7e87db",
+  "device": {
+    "class": "cuda-gpu",
+    "name": "Tesla T4",
+    "memory_gb": 15.64
+  },
+  "base": {
+    "text": "{\n  \"schema\": \"answer/1\",\n  \"verdict\": \"diagnosed\",\n  \"cause_code\": \"access-control.service-account-not-found\",\n  \"component\": {\n    \"kind\": \"pod\",\n    \"name\": \"tracking-api-7777b86d5b-225rl\",\n    \"namespace\": \"quayside\"\n  },\n  \"evidence_ids\": [\"E2\", \"E3\", \"E4\"],\n  \"confidence\": \"high\",\n  \"unknowns\": [],\n  \"next_check\": \"Check the LABEL_PRINTER_URL environment variable in the tracking-api pod.\"\n}",
+    "verdict": "diagnosed",
+    "cause_code": "access-control.service-account-not-found",
+    "valid": true
+  },
+  "adapter_on": {
+    "text": "{\"schema\": \"answer/1\", \"verdict\": \"diagnosed\", \"cause_code\": \"config.wrong-command\", \"component\": {\"kind\": \"Deployment\", \"name\": \"tracking-api\", \"namespace\": \"quayside\"}, \"evidence_ids\": [\"E3\", \"E4\"], \"confidence\": \"high\", \"unknowns\": [], \"next_check\": \"Read the container command in the Deployment and compare the file name with the files mounted under /app: kubectl -n quayside get deployment tracking-api -o yaml\"}",
+    "verdict": "diagnosed",
+    "cause_code": "config.wrong-command",
+    "valid": true
+  },
+  "adapter_off": {
+    "text": "{\n  \"schema\": \"answer/1\",\n  \"verdict\": \"diagnosed\",\n  \"cause_code\": \"access-control.service-account-not-found\",\n  \"component\": {\n    \"kind\": \"pod\",\n    \"name\": \"tracking-api-7777b86d5b-225rl\",\n    \"namespace\": \"quayside\"\n  },\n  \"evidence_ids\": [\"E2\", \"E3\", \"E4\"],\n  \"confidence\": \"high\",\n  \"unknowns\": [],\n  \"next_check\": \"Check the LABEL_PRINTER_URL environment variable in the tracking-api pod.\"\n}",
+    "verdict": "diagnosed",
+    "cause_code": "access-control.service-account-not-found",
+    "valid": true
+  },
+  "off_equals_base": true,
+  "on_differs_from_base": true,
+  "created": "2026-12-28T06:35:46Z"
+}
