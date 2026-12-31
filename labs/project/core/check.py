@@ -5,6 +5,7 @@ from pathlib import Path
 
 from . import KitError
 from .schema import load_schema, validate
+from .trainread import pick_problems
 
 
 def default_dirs(root):
@@ -17,13 +18,17 @@ def default_dirs(root):
     return [path for _, path in sorted(found)]
 
 
-def _problems(value):
+def _problems(value, path=None):
     """What is wrong with one JSON value: a list of sentences, empty when it is fine."""
     if not isinstance(value, dict):
         return []
     if "schema" not in value:
         return ['an object without a "schema" field']
     schema = load_schema(value["schema"])
+    if value["schema"] == "checkpoint-pick/1" and path is not None:
+        # A pick is read against the files beside it: an empty one is "not filled in yet", a full one must name a scored checkpoint.
+        found = pick_problems(path, value)
+        return found if found or not schema else validate(value, schema)
     return validate(value, schema) if schema else []
 
 
@@ -36,6 +41,8 @@ def check_dir(directory):
     for path in sorted(directory.rglob("*")):
         if not path.is_file() or path.suffix not in (".json", ".jsonl"):
             continue
+        if path.name == "adapter_config.json" and (path.parent / "adapter_model.safetensors").is_file():
+            continue  # written by the training library next to the adapter weights; it is not one of the kit's files
         count += 1
         text = path.read_text(encoding="utf-8")
         entries = enumerate(text.splitlines(), 1) if path.suffix == ".jsonl" else [(None, text)]
@@ -44,7 +51,7 @@ def check_dir(directory):
                 continue
             where = f"{path} [line {number}]" if number else str(path)
             try:
-                issues = _problems(json.loads(chunk))
+                issues = _problems(json.loads(chunk), path if number is None else None)
             except json.JSONDecodeError as exc:
                 issues = [f"not valid JSON ({exc.msg} at column {exc.colno})"]
             problems += [f"{where}: {issue}" for issue in issues]

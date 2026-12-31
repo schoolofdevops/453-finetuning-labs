@@ -1,0 +1,12 @@
+{
+  "schema": "fault/1",
+  "blueprint_id": "bp-v08",
+  "mechanism": "access-control.service-account-not-found",
+  "component": {
+    "kind": "Deployment",
+    "name": "tracking-api",
+    "namespace": "harbour"
+  },
+  "fault": "The Deployment names the ServiceAccount parcel-sync, which does not exist. No Pod can be created.",
+  "repair": "Set serviceAccountName back to default (healthy.yaml)."
+}

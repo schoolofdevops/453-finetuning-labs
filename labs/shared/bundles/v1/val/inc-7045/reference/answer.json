@@ -1,0 +1,68 @@
+{
+  "schema": "reference/1",
+  "answer": {
+    "schema": "answer/1",
+    "verdict": "diagnosed",
+    "cause_code": "dependency.wrong-address",
+    "component": {
+      "kind": "Deployment",
+      "name": "tracking-api",
+      "namespace": "fleet"
+    },
+    "evidence_ids": [
+      "E3",
+      "E4"
+    ],
+    "confidence": "medium",
+    "unknowns": [
+      "The name and port the label-printer Service really listens on are not in the evidence."
+    ],
+    "next_check": "Read the label-printer Service and compare its name and port with the address tracking-api is given: kubectl -n fleet get service label-printer"
+  },
+  "acceptable": [],
+  "decisive_ids": [
+    "E3",
+    "E4"
+  ],
+  "supporting_ids": [
+    "E2"
+  ],
+  "claims": [
+    {
+      "claim": "The service stops at startup because it cannot reach label-printer at the address it was given.",
+      "evidence": [
+        {
+          "id": "E3",
+          "contains": "label-printer check 1 of 10 failed: GET http://label-printer.fleet.svc:9090/healthz: <urlopen error timed out>"
+        }
+      ]
+    },
+    {
+      "claim": "The Deployment sets the label-printer address to http://label-printer.fleet.svc:9090.",
+      "evidence": [
+        {
+          "id": "E4",
+          "contains": "value: http://label-printer.fleet.svc:9090"
+        }
+      ]
+    },
+    {
+      "claim": "The startup check gives up after ten attempts and the service aborts.",
+      "evidence": [
+        {
+          "id": "E3",
+          "contains": "dependency error: label-printer is not reachable"
+        }
+      ]
+    },
+    {
+      "claim": "The container exits with an error and is restarted.",
+      "evidence": [
+        {
+          "id": "E2",
+          "contains": "Exit Code:    1"
+        }
+      ]
+    }
+  ]
+}

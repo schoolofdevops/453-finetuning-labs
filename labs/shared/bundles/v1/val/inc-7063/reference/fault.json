@@ -1,0 +1,12 @@
+{
+  "schema": "fault/1",
+  "blueprint_id": "bp-v16",
+  "mechanism": "resources.memory-limit-too-low",
+  "component": {
+    "kind": "Deployment",
+    "name": "tracking-api",
+    "namespace": "depot"
+  },
+  "fault": "The container has a 32Mi memory limit and warms a 128 MB cache at startup. It is killed for using too much memory.",
+  "repair": "Remove the 32Mi limit and the cache warm-up (healthy.yaml)."
+}

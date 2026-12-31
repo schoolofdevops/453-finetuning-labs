@@ -1,0 +1,5 @@
+2026-12-27T12:34:06.899709714Z 2026-12-27 12:34:06,899 INFO tracking-api starting tracking-api version 2.4.1
+2026-12-27T12:34:06.899724756Z 2026-12-27 12:34:06,899 INFO tracking-api loading configuration from environment
+2026-12-27T12:34:06.912093006Z 2026-12-27 12:34:06,911 INFO tracking-api label-printer is reachable
+2026-12-27T12:34:06.912101423Z 2026-12-27 12:34:06,911 INFO tracking-api connected to parcel database
+2026-12-27T12:34:06.912115923Z 2026-12-27 12:34:06,912 INFO tracking-api listening on port 8080

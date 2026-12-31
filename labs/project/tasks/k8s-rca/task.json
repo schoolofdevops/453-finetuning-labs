@@ -85,6 +85,10 @@
     "F0": {
       "prompt": "contract-v1",
       "adapter": true
+    },
+    "F1": {
+      "prompt": "contract-v1",
+      "adapter": true
     }
   },
   "retrieval": {

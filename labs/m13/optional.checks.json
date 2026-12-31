@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "id": "m13-opt-resume",
+      "describe": "A run manifest with train.resumed_from names a step that is one of its checkpoints, and its log continues at the next step with no gap",
+      "run": "cd labs && for f in m13/work/runs/*.json; do jq -r 'select(.kind==\"train\" and .train.resumed_from != null) | .train.resumed_from.step as $r | \"\\(.run_id) \\($r) \\((.train.checkpoints|map(.step)|index($r)) != null)\"' $f; done | head -n 1 | { read id r ok; echo $ok; jq -s -r --argjson r \"${r:-0}\" '[.[]|select(.kind==\"step\")|.step] | if length>0 and .[0]==($r+1) and . == [range(.[0]; .[-1]+1)] then \"continues\" else \"gap\" end' m13/work/train-logs/$id.jsonl; }",
+      "assert": {
+        "matches": "^true\\s+continues\\s*$"
+      },
+      "hint": "In the notebook run the optional resume cells, interrupt the first run after the checkpoint at step 100, run the resume cell, then download the results again."
+    },
+    {
+      "id": "m13-opt-supplied",
+      "describe": "The supplied results validate, are marked supplied, and at least two of their checkpoints are scored",
+      "run": "cd labs && uv run ft check m13/supplied/results | tail -n 1; jq -rs 'map(select(.kind==\"train\")|.evidence)|unique|join(\",\")' m13/supplied/results/runs/*.json; uv run ft train checkpoints m13/supplied/results | awk '$1 ~ /^[0-9]+$/ && !/not scored/' | wc -l | tr -d ' '",
+      "assert": {
+        "matches": "^checked \\d+ files?: 0 invalid\\s+supplied\\s+([2-9]|[1-9][0-9]+)\\s*$"
+      },
+      "hint": "m13/supplied/ was edited. Restore it from the repository."
+    }
+  ]
+}

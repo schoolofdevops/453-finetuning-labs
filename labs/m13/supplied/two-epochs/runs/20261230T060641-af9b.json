@@ -1,0 +1,192 @@
+{
+  "schema": "run/1",
+  "run_id": "20261230T060641-af9b",
+  "kind": "train",
+  "module": "m13",
+  "evidence": "supplied",
+  "system": null,
+  "model": {
+    "key": "base",
+    "repo": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "adapter_sha256": "0e17035bd013658b7c049e0d83f16ca98ac5edf704f285c7620c6b40f63cc11c",
+    "precision": "nf4",
+    "runtime": "transformers 5.24.1"
+  },
+  "dataset": {
+    "dataset": "train",
+    "split": "train",
+    "records": 600,
+    "sha256": "f25adb1a9aa388f6e6071b7abc381d49856a94a4ea95b6137667b3926bc933e4",
+    "validation": {
+      "dataset": "val",
+      "records": 80,
+      "sha256": "1ba92667bc175229c18774873a56d2f3aeb8f9ec0c3717760d1cdd0cdb43c266"
+    }
+  },
+  "prompt": {
+    "id": "contract-v1"
+  },
+  "decoding": null,
+  "limits": null,
+  "template": {
+    "source": "tokenizer",
+    "sha256": null
+  },
+  "retrieval": null,
+  "tools": [],
+  "device": {
+    "class": "cuda-gpu",
+    "name": "Tesla T4",
+    "memory_gb": 15.64
+  },
+  "timing": {
+    "wall_s": 5643.5,
+    "per_answer_s": null,
+    "peak_memory_gb": 10.686
+  },
+  "config": {
+    "schema": "train-config/1",
+    "model": "base",
+    "load": "nf4",
+    "records": "m13/work/data/train.jsonl",
+    "val_records": "m13/work/data/val.jsonl",
+    "out": "m13/work-2ep/adapter",
+    "adapter": {
+      "r": 16,
+      "alpha": 32,
+      "dropout": 0.0,
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ]
+    },
+    "epochs": 2,
+    "learning_rate": 0.0002,
+    "batch_size": 1,
+    "grad_accum": 1,
+    "max_seq_len": 6144,
+    "gradient_checkpointing": true,
+    "seed": 453,
+    "eval_every": 100
+  },
+  "train": {
+    "method": "lora",
+    "load": "nf4",
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.0,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "epochs": 2,
+    "learning_rate": 0.0002,
+    "batch_size": 1,
+    "grad_accum": 1,
+    "max_seq_len": 6144,
+    "steps": 1200,
+    "updates": 1200,
+    "checkpoints": [
+      {
+        "step": 100,
+        "path": "m13/work-2ep/adapter/step-100",
+        "train_loss": 0.22062,
+        "val_loss": 0.11262,
+        "adapter_sha256": "c7d6329696c75f3d5452a7213b3f2610786634d485044af728a17516073ade6b"
+      },
+      {
+        "step": 200,
+        "path": "m13/work-2ep/adapter/step-200",
+        "train_loss": 0.00981,
+        "val_loss": 0.12604,
+        "adapter_sha256": "a5aaace3f762db9e3fd73b3ac851d2513572da0725b107e903b8a13bdf376176"
+      },
+      {
+        "step": 300,
+        "path": "m13/work-2ep/adapter/step-300",
+        "train_loss": 0.0001,
+        "val_loss": 0.13106,
+        "adapter_sha256": "42a08c6b4ad07ca84e9f627f6ed45e0d7680342c35cd3383b62455908a164d30"
+      },
+      {
+        "step": 400,
+        "path": "m13/work-2ep/adapter/step-400",
+        "train_loss": 0.00004,
+        "val_loss": 0.13536,
+        "adapter_sha256": "f352807e8adfc6c9a03191cbcd6245346108fccb9f30bce92e446c857601ecdd"
+      },
+      {
+        "step": 500,
+        "path": "m13/work-2ep/adapter/step-500",
+        "train_loss": 0.00003,
+        "val_loss": 0.13894,
+        "adapter_sha256": "44723807b95c2bb29b48c6c5bc4ebb54d6a4f0cd1cbc12be7486b55b67c46292"
+      },
+      {
+        "step": 600,
+        "path": "m13/work-2ep/adapter/step-600",
+        "train_loss": 0.02719,
+        "val_loss": 0.11249,
+        "adapter_sha256": "08cb4b0c613906205c9f5d38e111ecbf8162e2c73b8378314104753b4526ff0c"
+      },
+      {
+        "step": 700,
+        "path": "m13/work-2ep/adapter/step-700",
+        "train_loss": 0.00912,
+        "val_loss": 0.09768,
+        "adapter_sha256": "4d01731e465427110c32c4afb73c9f5d6206ece4ece67c32a6375331cdf703ba"
+      },
+      {
+        "step": 800,
+        "path": "m13/work-2ep/adapter/step-800",
+        "train_loss": 0.00221,
+        "val_loss": 0.13192,
+        "adapter_sha256": "946f2d30f9a454584c5237f2ed93dac0c5f36bb47dacf173447e16a51e8586c2"
+      },
+      {
+        "step": 900,
+        "path": "m13/work-2ep/adapter/step-900",
+        "train_loss": 0.00011,
+        "val_loss": 0.13768,
+        "adapter_sha256": "95af829a7d7aa0c4107183fc5879ea31c39b02b6fc1d246d582c7ea554f5bfb2"
+      },
+      {
+        "step": 1000,
+        "path": "m13/work-2ep/adapter/step-1000",
+        "train_loss": 0.00004,
+        "val_loss": 0.14123,
+        "adapter_sha256": "0cfaa0007ed15b7c9b80067a3789f471009d4fed5846af1488b2d8e15b573428"
+      },
+      {
+        "step": 1100,
+        "path": "m13/work-2ep/adapter/step-1100",
+        "train_loss": 0.00002,
+        "val_loss": 0.1439,
+        "adapter_sha256": "61655ecec10814d59efbe102d0a8ad2876c1de45282cf962f85d57d5596d4135"
+      },
+      {
+        "step": 1200,
+        "path": "m13/work-2ep/adapter/step-1200",
+        "train_loss": 0.00002,
+        "val_loss": 0.14631,
+        "adapter_sha256": "0e17035bd013658b7c049e0d83f16ca98ac5edf704f285c7620c6b40f63cc11c"
+      }
+    ],
+    "gradient_checkpointing": true,
+    "compute_dtype": "float16",
+    "trainable_parameters": 17432576,
+    "total_parameters": 1738007552,
+    "records": 600
+  }
+}

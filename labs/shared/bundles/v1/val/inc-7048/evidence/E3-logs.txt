@@ -1,0 +1,14 @@
+2026-12-28T05:28:21.652491064Z 2026-12-28 05:28:21,652 INFO tracking-api starting tracking-api version 2.4.1
+2026-12-28T05:28:21.652509731Z 2026-12-28 05:28:21,652 INFO tracking-api loading configuration from environment
+2026-12-28T05:28:24.668987982Z 2026-12-28 05:28:24,668 WARNING tracking-api label-printer check 1 of 10 failed: GET http://label-printer.harbour.svc:9090/healthz: <urlopen error timed out>
+2026-12-28T05:28:29.682036401Z 2026-12-28 05:28:29,678 WARNING tracking-api label-printer check 2 of 10 failed: GET http://label-printer.harbour.svc:9090/healthz: <urlopen error timed out>
+2026-12-28T05:28:34.688394237Z 2026-12-28 05:28:34,687 WARNING tracking-api label-printer check 3 of 10 failed: GET http://label-printer.harbour.svc:9090/healthz: <urlopen error timed out>
+2026-12-28T05:28:39.702506739Z 2026-12-28 05:28:39,702 WARNING tracking-api label-printer check 4 of 10 failed: GET http://label-printer.harbour.svc:9090/healthz: <urlopen error timed out>
+2026-12-28T05:28:44.715910700Z 2026-12-28 05:28:44,715 WARNING tracking-api label-printer check 5 of 10 failed: GET http://label-printer.harbour.svc:9090/healthz: <urlopen error timed out>
+2026-12-28T05:28:49.723857369Z 2026-12-28 05:28:49,723 WARNING tracking-api label-printer check 6 of 10 failed: GET http://label-printer.harbour.svc:9090/healthz: <urlopen error timed out>
+2026-12-28T05:28:54.732739538Z 2026-12-28 05:28:54,732 WARNING tracking-api label-printer check 7 of 10 failed: GET http://label-printer.harbour.svc:9090/healthz: <urlopen error timed out>
+2026-12-28T05:28:59.739882415Z 2026-12-28 05:28:59,738 WARNING tracking-api label-printer check 8 of 10 failed: GET http://label-printer.harbour.svc:9090/healthz: <urlopen error timed out>
+2026-12-28T05:29:04.748222251Z 2026-12-28 05:29:04,747 WARNING tracking-api label-printer check 9 of 10 failed: GET http://label-printer.harbour.svc:9090/healthz: <urlopen error timed out>
+2026-12-28T05:29:09.764186045Z 2026-12-28 05:29:09,763 WARNING tracking-api label-printer check 10 of 10 failed: GET http://label-printer.harbour.svc:9090/healthz: <urlopen error timed out>
+2026-12-28T05:29:11.766347088Z 2026-12-28 05:29:11,765 ERROR tracking-api dependency error: label-printer is not reachable
+2026-12-28T05:29:11.766408004Z 2026-12-28 05:29:11,766 ERROR tracking-api startup aborted

@@ -1,0 +1,23 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+2m          Normal    Scheduled           pod/tracking-api-7c9fb7b577-wzbk4     Successfully assigned harbour/tracking-api-7c9fb7b577-wzbk4 to ft-seed-control-plane
+2m6s        Normal    Scheduled           pod/label-printer-544c9ccc69-wtkzj    Successfully assigned harbour/label-printer-544c9ccc69-wtkzj to ft-seed-control-plane
+2m6s        Normal    Scheduled           pod/tracking-api-896d5fb5b-hq5n8      Successfully assigned harbour/tracking-api-896d5fb5b-hq5n8 to ft-seed-control-plane
+2m7s        Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-896d5fb5b from 0 to 1
+2m7s        Normal    SuccessfulCreate    replicaset/tracking-api-896d5fb5b     Created pod: tracking-api-896d5fb5b-hq5n8
+2m7s        Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-wtkzj
+2m7s        Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+2m6s        Normal    Pulled              pod/tracking-api-896d5fb5b-hq5n8      Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+2m6s        Normal    Started             pod/tracking-api-896d5fb5b-hq5n8      Container started
+2m6s        Normal    Pulled              pod/label-printer-544c9ccc69-wtkzj    Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+2m6s        Normal    Created             pod/label-printer-544c9ccc69-wtkzj    Container created
+2m6s        Warning   Unhealthy           pod/tracking-api-896d5fb5b-hq5n8      Readiness probe failed: Get "http://10.244.0.154:8080/healthz": dial tcp 10.244.0.154:8080: connect: connection refused
+2m6s        Normal    Created             pod/tracking-api-896d5fb5b-hq5n8      Container created
+2m6s        Normal    Started             pod/label-printer-544c9ccc69-wtkzj    Container started
+2m6s        Warning   Unhealthy           pod/label-printer-544c9ccc69-wtkzj    Readiness probe failed: Get "http://10.244.0.153:8080/healthz": dial tcp 10.244.0.153:8080: connect: connection refused
+2m          Normal    SuccessfulCreate    replicaset/tracking-api-7c9fb7b577    Created pod: tracking-api-7c9fb7b577-wzbk4
+2m          Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-7c9fb7b577 from 0 to 1
+28s         Normal    Pulling             pod/tracking-api-7c9fb7b577-wzbk4     Pulling image "python:3.12-alpin"
+26s         Warning   Failed              pod/tracking-api-7c9fb7b577-wzbk4     Error: ErrImagePull
+26s         Warning   Failed              pod/tracking-api-7c9fb7b577-wzbk4     Failed to pull image "python:3.12-alpin": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/library/python:3.12-alpin": failed to resolve reference "docker.io/library/python:3.12-alpin": docker.io/library/python:3.12-alpin: not found
+13s         Warning   Failed              pod/tracking-api-7c9fb7b577-wzbk4     Error: ImagePullBackOff
+13s         Normal    BackOff             pod/tracking-api-7c9fb7b577-wzbk4     Back-off pulling image "python:3.12-alpin"

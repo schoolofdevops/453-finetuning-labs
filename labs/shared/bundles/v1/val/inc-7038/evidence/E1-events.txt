@@ -1,0 +1,17 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+101s        Normal    Scheduled           pod/tracking-api-5b69d846-654cl       Successfully assigned fleet/tracking-api-5b69d846-654cl to ft-seed-control-plane
+101s        Normal    Scheduled           pod/label-printer-544c9ccc69-ckdb2    Successfully assigned fleet/label-printer-544c9ccc69-ckdb2 to ft-seed-control-plane
+101s        Normal    Pulled              pod/tracking-api-5b69d846-654cl       Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+101s        Normal    Created             pod/tracking-api-5b69d846-654cl       Container created
+101s        Warning   Unhealthy           pod/label-printer-544c9ccc69-ckdb2    Readiness probe failed: Get "http://10.244.0.109:8080/healthz": dial tcp 10.244.0.109:8080: connect: connection refused
+101s        Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-ckdb2
+101s        Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+101s        Normal    Created             pod/label-printer-544c9ccc69-ckdb2    Container created
+101s        Normal    Pulled              pod/label-printer-544c9ccc69-ckdb2    Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+101s        Normal    Started             pod/label-printer-544c9ccc69-ckdb2    Container started
+101s        Normal    Started             pod/tracking-api-5b69d846-654cl       Container started
+101s        Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-5b69d846 from 0 to 1
+101s        Normal    SuccessfulCreate    replicaset/tracking-api-5b69d846      Created pod: tracking-api-5b69d846-654cl
+96s         Warning   Unhealthy           pod/tracking-api-5b69d846-654cl       Readiness probe failed: Get "http://10.244.0.110:8080/healthz": dial tcp 10.244.0.110:8080: connect: connection refused
+90s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-7d9f8bd5db from 0 to 1
+8s          Warning   FailedCreate        replicaset/tracking-api-7d9f8bd5db    Error creating: pods "tracking-api-7d9f8bd5db-" is forbidden: error looking up service account fleet/parcel-sync: serviceaccount "parcel-sync" not found

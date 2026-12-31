@@ -1,0 +1,15 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+96s         Normal    Scheduled           pod/label-printer-544c9ccc69-2gg4m    Successfully assigned fleet/label-printer-544c9ccc69-2gg4m to ft-seed-control-plane
+96s         Normal    Scheduled           pod/tracking-api-6b67fc7f7b-d972k     Successfully assigned fleet/tracking-api-6b67fc7f7b-d972k to ft-seed-control-plane
+97s         Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+97s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-6b67fc7f7b from 0 to 1
+97s         Normal    SuccessfulCreate    replicaset/tracking-api-6b67fc7f7b    Created pod: tracking-api-6b67fc7f7b-d972k
+97s         Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-2gg4m
+96s         Normal    Started             pod/label-printer-544c9ccc69-2gg4m    Container started
+96s         Warning   Unhealthy           pod/label-printer-544c9ccc69-2gg4m    Readiness probe failed: Get "http://10.244.0.192:8080/healthz": dial tcp 10.244.0.192:8080: connect: connection refused
+96s         Normal    Pulled              pod/tracking-api-6b67fc7f7b-d972k     Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+96s         Normal    Created             pod/tracking-api-6b67fc7f7b-d972k     Container created
+96s         Normal    Started             pod/tracking-api-6b67fc7f7b-d972k     Container started
+96s         Normal    Created             pod/label-printer-544c9ccc69-2gg4m    Container created
+96s         Normal    Pulled              pod/label-printer-544c9ccc69-2gg4m    Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+95s         Warning   Unhealthy           pod/tracking-api-6b67fc7f7b-d972k     Readiness probe failed: Get "http://10.244.0.193:8080/healthz": dial tcp 10.244.0.193:8080: connect: connection refused

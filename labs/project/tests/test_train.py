@@ -1,6 +1,7 @@
 """Tests for ftkit.core.train (module 12). They run on the laptop: no PyTorch, a fake backend stands in for the GPU."""
 import hashlib
 import json
+import pickle
 import random
 import sys
 import tempfile
@@ -36,26 +37,58 @@ class FakeTok:
 
 
 class FakeTrainer:
+    """Stands in for the GPU trainer. Loss depends only on the step number, so two runs can be compared exactly."""
+
     def __init__(self, backend, seed):
-        self.b, self.rng, self.n = backend, random.Random(seed), 0
+        self.b, self.rng, self.n, self.pending = backend, random.Random(seed), 0, 0
 
     def permutation(self, n):
         order = list(range(n))
         self.rng.shuffle(order)
         return order
 
-    def step(self, prompt, answer):
+    def step(self, prompt, answer, scale=1.0, update=True):
         self.n += 1
+        if self.b.crash_at == self.n:
+            raise RuntimeError("the session ended")
         if self.b.oom_at == self.n:
             raise gpu.OutOfMemory("fake")
         if self.b.nan_at == self.n:
             return float("nan")
+        self.pending += 1
+        self.b.scales.append(scale)
+        if update:
+            self.update()
         return 2.0 / (1 + 0.2 * self.n)
+
+    def update(self):
+        self.b.updates.append(self.pending)
+        self.pending = 0
+
+    def validation_loss(self, items):
+        self.b.val_calls.append((self.n, len(items)))
+        if self.b.val_nan_at == self.n:
+            return float("nan")
+        return self.b.val_losses.get(self.n, 1.0 / (1 + 0.1 * self.n))
+
+    def save_state(self, folder, extra):
+        Path(folder).mkdir(parents=True, exist_ok=True)
+        with open(Path(folder) / "state.pt", "wb") as f:
+            pickle.dump({"n": self.n, "rng": self.rng.getstate(), "extra": extra}, f)
+
+    def load_state(self, folder):
+        with open(Path(folder) / "state.pt", "rb") as f:
+            state = pickle.load(f)
+        self.n = state["n"]
+        self.rng.setstate(state["rng"])
+        return state["extra"]
 
 
 class FakeTrainBackend:
-    def __init__(self, cuda=True, trainable=None, oom_at=None, nan_at=None):
+    def __init__(self, cuda=True, trainable=None, oom_at=None, nan_at=None, crash_at=None, val_nan_at=None, val_losses=None):
         self.cuda, self.oom_at, self.nan_at, self.trainable, self.calls = cuda, oom_at, nan_at, trainable, []
+        self.crash_at, self.val_nan_at, self.val_losses = crash_at, val_nan_at, val_losses or {}
+        self.scales, self.updates, self.val_calls = [], [], []
         self.adapter_on = False
         self.layers = train.layers_from_pins(PINS, "base")
 
@@ -114,6 +147,11 @@ class FakeTrainBackend:
         Path(folder).mkdir(parents=True, exist_ok=True)
         (Path(folder) / "adapter_model.safetensors").write_bytes(b"fake adapter weights")
         (Path(folder) / "adapter_config.json").write_text("{}")
+
+    def restore_adapter(self, handle, folder):
+        self.calls.append(("restore_adapter", str(folder)))
+        if not (Path(folder) / "adapter_model.safetensors").is_file():
+            raise KitError(f"no adapter in {folder}")
 
     def load_adapter(self, handle, folder):
         self.calls.append(("load_adapter", str(folder)))
@@ -181,7 +219,7 @@ class Config(InTmp):
         (self.dir / "bad.json").write_text("{")
         with self.assertRaises(KitError):
             train.read_config(self.dir / "bad.json")
-        for changes in ({"load": "int8"}, {"epochs": 0}, {"schema": "other/1"}, {"grad_accum": 2}, {"batch_size": 2}):
+        for changes in ({"load": "int8"}, {"epochs": 0}, {"schema": "other/1"}, {"batch_size": 2}):
             with self.assertRaises(KitError, msg=str(changes)):
                 train.read_config(self.write(**changes))
 

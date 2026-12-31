@@ -1,0 +1,23 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+109s        Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+109s        Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-77b77cd7f4 from 0 to 1
+108s        Normal    Pulled              pod/tracking-api-77b77cd7f4-zj2fp     Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+108s        Normal    Scheduled           pod/tracking-api-77b77cd7f4-zj2fp     Successfully assigned quayside/tracking-api-77b77cd7f4-zj2fp to ft-seed-control-plane
+108s        Warning   Unhealthy           pod/label-printer-544c9ccc69-g9r7q    Readiness probe failed: Get "http://10.244.0.6:8080/healthz": dial tcp 10.244.0.6:8080: connect: connection refused
+108s        Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-g9r7q
+108s        Normal    Created             pod/label-printer-544c9ccc69-g9r7q    Container created
+108s        Normal    Started             pod/label-printer-544c9ccc69-g9r7q    Container started
+108s        Normal    Pulled              pod/label-printer-544c9ccc69-g9r7q    Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+108s        Normal    SuccessfulCreate    replicaset/tracking-api-77b77cd7f4    Created pod: tracking-api-77b77cd7f4-zj2fp
+108s        Normal    Started             pod/tracking-api-77b77cd7f4-zj2fp     Container started
+108s        Normal    Created             pod/tracking-api-77b77cd7f4-zj2fp     Container created
+108s        Normal    Scheduled           pod/label-printer-544c9ccc69-g9r7q    Successfully assigned quayside/label-printer-544c9ccc69-g9r7q to ft-seed-control-plane
+97s         Warning   Unhealthy           pod/tracking-api-77b77cd7f4-zj2fp     Readiness probe failed: Get "http://10.244.0.5:8080/healthz": dial tcp 10.244.0.5:8080: connect: connection refused
+91s         Normal    Scheduled           pod/tracking-api-7777b86d5b-225rl     Successfully assigned quayside/tracking-api-7777b86d5b-225rl to ft-seed-control-plane
+91s         Normal    SuccessfulCreate    replicaset/tracking-api-7777b86d5b    Created pod: tracking-api-7777b86d5b-225rl
+91s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-7777b86d5b from 0 to 1
+9s          Warning   Unhealthy           pod/tracking-api-7777b86d5b-225rl     Readiness probe failed: Get "http://10.244.0.7:8080/healthz": dial tcp 10.244.0.7:8080: connect: connection refused
+9s          Normal    Started             pod/tracking-api-7777b86d5b-225rl     Container started
+9s          Normal    Created             pod/tracking-api-7777b86d5b-225rl     Container created
+9s          Normal    Pulled              pod/tracking-api-7777b86d5b-225rl     Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+7s          Warning   BackOff             pod/tracking-api-7777b86d5b-225rl     Back-off restarting failed container tracking-api in pod tracking-api-7777b86d5b-225rl_quayside(029fc35d-2d68-4757-959d-f5135145b766)

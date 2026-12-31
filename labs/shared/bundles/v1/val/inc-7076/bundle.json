@@ -1,0 +1,24 @@
+{
+  "schema": "bundle/1",
+  "bundle_id": "inc-7076",
+  "blueprint_id": "bp-v19",
+  "task": "k8s-rca",
+  "case_type": "insufficient-evidence",
+  "family": null,
+  "mechanism": null,
+  "split": "val",
+  "captured": {
+    "tool": "kind",
+    "kubernetes": "v1.37.0",
+    "points_s": [
+      90
+    ]
+  },
+  "source": "injected",
+  "licence": "CC-BY-4.0",
+  "review": {
+    "status": "draft",
+    "by": null,
+    "on": "2026-12-27"
+  }
+}

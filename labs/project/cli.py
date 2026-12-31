@@ -18,7 +18,7 @@ from .core import criteria as criteria_mod, evaluate as evaluate_mod, records as
 from .core import predict as predict_mod, promptcheck as promptcheck_mod, report as report_mod
 from .core.schema import load_schema, validate
 from .core import retrieval as retrieval_mod, tools as tools_mod, gpu as gpu_mod
-from .core import train as train_mod
+from .core import train as train_mod, trainread as trainread_mod
 from .core import dataset as dataset_mod, negatives as negatives_mod, sources as sources_mod, wording as wording_mod
 from .core.pins import cache_dir, labs_root
 
@@ -217,10 +217,16 @@ def build_parser():
     p.add_argument("--impl", metavar="FILE", help="with --plan: a Python file whose trainable_weights(layers, r) replaces the kit's")
     p.add_argument("--rank", type=int, metavar="N", help="with --plan: count at this rank instead of the config's")
     p.add_argument("--dry-run", action="store_true", help="load the model and attach the adapter, print the real counts, train nothing (needs a GPU)")
+    p.add_argument("--resume", nargs="?", const="auto", metavar="DIR", help="continue from the latest checkpoint under the config's out folder, or from the checkpoint folder DIR")
     p.add_argument("--show-labels", metavar="RECORD_ID", help="print which tokens of one record count towards the loss (tokenizer only)")
     trsub = p.add_subparsers(dest="train_command", metavar="ACTION")
     t = trsub.add_parser("report", help="seen beside unseen incidents, the training runs, from the work folder")
     t.add_argument("--work", required=True, metavar="DIR")
+    t = trsub.add_parser("curve", help="training loss and validation loss at each validation pass, from one or more train logs")
+    t.add_argument("logs", nargs="*", metavar="FILE", help="train logs, for example m13/work/train-logs/*.jsonl")
+    t = trsub.add_parser("checkpoints", help="each checkpoint of a run with its losses and, once scored, its validation score")
+    t.add_argument("work", metavar="DIR", help="the work folder that holds runs/ and scores/")
+    t.add_argument("--manifest", action="store_true", help="also print the run manifest's path, model revision, dataset hashes, time and peak memory")
 
     p = sub.add_parser("adapter", help="check a trained adapter")
     asub = p.add_subparsers(dest="adapter_command", metavar="ACTION")
@@ -1567,6 +1573,15 @@ def cmd_train(args):
         print("\n".join(train_mod.report_lines(doc)))
         print(f"wrote {path}")
         return 0
+    if args.train_command == "curve":
+        print("\n".join(trainread_mod.curve_report(args.logs)))
+        return 0
+    if args.train_command == "checkpoints":
+        for table in trainread_mod.checkpoint_tables(args.work):
+            if args.manifest:
+                print("\n".join(trainread_mod.manifest_lines(table)))
+            print("\n".join(trainread_mod.table_lines(table)))
+        return 0
     if not args.config:
         raise KitError("say what to train: uv run ft train --config FILE (add --plan, --dry-run or --show-labels to look first), or ft train report --work DIR")
     cfg = train_mod.read_config(args.config)
@@ -1583,7 +1598,7 @@ def cmd_train(args):
     if args.dry_run:
         return train_mod.dry_run(backend, cfg, pins)
     try:
-        train_mod.run_training(backend, cfg, pins)
+        train_mod.run_training(backend, cfg, pins, resume=args.resume)
     except train_mod.TrainFailed as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

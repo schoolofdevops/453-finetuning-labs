@@ -1,0 +1,12 @@
+{
+  "schema": "fault/1",
+  "blueprint_id": "bp-v11",
+  "mechanism": "config.wrong-command",
+  "component": {
+    "kind": "Deployment",
+    "name": "tracking-api",
+    "namespace": "depot"
+  },
+  "fault": "The container command runs /app/track.py. That file does not exist in the container, so the process exits at once.",
+  "repair": "Correct the command to /app/tracking_api.py (healthy.yaml)."
+}

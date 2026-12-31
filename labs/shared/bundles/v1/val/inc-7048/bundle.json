@@ -1,0 +1,24 @@
+{
+  "schema": "bundle/1",
+  "bundle_id": "inc-7048",
+  "blueprint_id": "bp-v12",
+  "task": "k8s-rca",
+  "case_type": "fault",
+  "family": "dependency",
+  "mechanism": "dependency.wrong-address",
+  "split": "val",
+  "captured": {
+    "tool": "kind",
+    "kubernetes": "v1.37.0",
+    "points_s": [
+      240
+    ]
+  },
+  "source": "injected",
+  "licence": "CC-BY-4.0",
+  "review": {
+    "status": "draft",
+    "by": null,
+    "on": "2026-12-28"
+  }
+}

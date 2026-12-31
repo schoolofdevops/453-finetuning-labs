@@ -1,0 +1,6 @@
+{
+  "schema": "checkpoint-pick/1",
+  "step": 600,
+  "metrics": ["joint_accuracy", "abstention_rate", "healthy_false_positive_rate"],
+  "reason": "Of the checkpoints I scored, step 600 names the right component and cause on the most validation incidents, abstains on every incident that lacks evidence and calls no healthy incident faulty, although its validation loss is not the lowest."
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "fault/1",
+  "blueprint_id": "bp-v07",
+  "mechanism": "storage.claim-not-found",
+  "component": {
+    "kind": "Deployment",
+    "name": "tracking-api",
+    "namespace": "depot"
+  },
+  "fault": "The Pod mounts the PersistentVolumeClaim parcel-archive, which does not exist.",
+  "repair": "Remove the volume (healthy.yaml)."
+}

@@ -1,0 +1,21 @@
+{
+  "dataset": "v1",
+  "task": "k8s-rca",
+  "files": [
+    {
+      "name": "train.jsonl",
+      "records": 600,
+      "sha256": "f25adb1a9aa388f6e6071b7abc381d49856a94a4ea95b6137667b3926bc933e4",
+      "bytes": 6654261,
+      "packed_as": "train.jsonl.gz",
+      "packed_bytes": 293999
+    },
+    {
+      "name": "val.jsonl",
+      "records": 80,
+      "sha256": "1ba92667bc175229c18774873a56d2f3aeb8f9ec0c3717760d1cdd0cdb43c266",
+      "bytes": 914024
+    }
+  ],
+  "note": "The references in these records are mechanical drafts built from the recorded incidents, not hand-checked answers. train.jsonl is published gzipped; unpack it with m13/setup.sh and check the unpacked file against the sha256 here."
+}

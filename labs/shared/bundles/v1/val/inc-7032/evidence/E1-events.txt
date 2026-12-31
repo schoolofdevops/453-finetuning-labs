@@ -1,0 +1,23 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+90s         Normal    Scheduled           pod/tracking-api-784cffbc45-9vmhf     Successfully assigned depot/tracking-api-784cffbc45-9vmhf to ft-seed-control-plane
+96s         Normal    Scheduled           pod/label-printer-544c9ccc69-zbxkq    Successfully assigned depot/label-printer-544c9ccc69-zbxkq to ft-seed-control-plane
+96s         Normal    Scheduled           pod/tracking-api-84cddfc7fd-d7spl     Successfully assigned depot/tracking-api-84cddfc7fd-d7spl to ft-seed-control-plane
+96s         Normal    Pulled              pod/tracking-api-84cddfc7fd-d7spl     Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+96s         Normal    Created             pod/label-printer-544c9ccc69-zbxkq    Container created
+96s         Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-zbxkq
+96s         Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+96s         Normal    Started             pod/tracking-api-84cddfc7fd-d7spl     Container started
+96s         Normal    Created             pod/tracking-api-84cddfc7fd-d7spl     Container created
+96s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-84cddfc7fd from 0 to 1
+96s         Normal    SuccessfulCreate    replicaset/tracking-api-84cddfc7fd    Created pod: tracking-api-84cddfc7fd-d7spl
+96s         Normal    Pulled              pod/label-printer-544c9ccc69-zbxkq    Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+95s         Normal    Started             pod/label-printer-544c9ccc69-zbxkq    Container started
+95s         Warning   Unhealthy           pod/label-printer-544c9ccc69-zbxkq    Readiness probe failed: Get "http://10.244.0.91:8080/healthz": dial tcp 10.244.0.91:8080: connect: connection refused
+95s         Warning   Unhealthy           pod/tracking-api-84cddfc7fd-d7spl     Readiness probe failed: Get "http://10.244.0.94:8080/healthz": dial tcp 10.244.0.94:8080: connect: connection refused
+90s         Normal    SuccessfulCreate    replicaset/tracking-api-784cffbc45    Created pod: tracking-api-784cffbc45-9vmhf
+90s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-784cffbc45 from 0 to 1
+21s         Warning   Failed              pod/tracking-api-784cffbc45-9vmhf     Error: ImagePullBackOff
+21s         Normal    BackOff             pod/tracking-api-784cffbc45-9vmhf     Back-off pulling image "python:3.99-alpine"
+6s          Normal    Pulling             pod/tracking-api-784cffbc45-9vmhf     Pulling image "python:3.99-alpine"
+5s          Warning   Failed              pod/tracking-api-784cffbc45-9vmhf     Error: ErrImagePull
+5s          Warning   Failed              pod/tracking-api-784cffbc45-9vmhf     Failed to pull image "python:3.99-alpine": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/library/python:3.99-alpine": failed to resolve reference "docker.io/library/python:3.99-alpine": docker.io/library/python:3.99-alpine: not found

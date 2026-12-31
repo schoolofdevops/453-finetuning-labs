@@ -1,0 +1,78 @@
+Name:             tracking-api-5b8b76bb5d-vcvq8
+Namespace:        depot
+Priority:         0
+Service Account:  default
+Node:             ft-seed-control-plane/172.18.0.2
+Start Time:       Sun, 27 Dec 2026 18:32:16 +0530
+Labels:           app=tracking-api
+                  pod-template-hash=5b8b76bb5d
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.189
+IPs:
+  IP:           10.244.0.189
+Controlled By:  ReplicaSet/tracking-api-5b8b76bb5d
+Containers:
+  tracking-api:
+    Container ID:  containerd://007db2d7885bbc6b3fd4365915e9654f9d19c64599d3bf1da537254dcfa2faf3
+    Image:         python:3.12-alpine
+    Image ID:      docker.io/library/python@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
+    Port:          8080/TCP
+    Host Port:     0/TCP
+    Command:
+      python
+      /app/tracking_api.py
+    State:          Waiting
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Sun, 27 Dec 2026 18:35:05 +0530
+      Finished:     Sun, 27 Dec 2026 18:35:05 +0530
+    Ready:          False
+    Restart Count:  5
+    Limits:
+      memory:  32Mi
+    Requests:
+      memory:   32Mi
+    Readiness:  http-get http://:8080/healthz delay=0s timeout=1s period=5s successThreshold=1 failureThreshold=3
+    Environment:
+      PORT:               8080
+      TRACKING_DB_URL:    postgres://tracking@parcel-db.depot.svc:5432/parcels
+      LABEL_PRINTER_URL:  http://label-printer.depot.svc:8080
+      DEPENDENCY_CHECK:   enabled
+      CACHE_WARM_MB:      128
+    Mounts:
+      /app from app (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-gplpm (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  app:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      app-code
+    Optional:  false
+  kube-api-access-gplpm:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                   From               Message
+  ----     ------     ----                  ----               -------
+  Normal   Scheduled  4m                    default-scheduler  Successfully assigned depot/tracking-api-5b8b76bb5d-vcvq8 to ft-seed-control-plane
+  Normal   Pulled     71s (x6 over 4m)      kubelet            spec.containers{tracking-api}: Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+  Normal   Created    71s (x6 over 4m)      kubelet            spec.containers{tracking-api}: Container created
+  Normal   Started    71s (x6 over 4m)      kubelet            spec.containers{tracking-api}: Container started
+  Warning  Unhealthy  71s (x6 over 4m)      kubelet            spec.containers{tracking-api}: Readiness probe failed: Get "http://10.244.0.189:8080/healthz": dial tcp 10.244.0.189:8080: connect: connection refused
+  Warning  BackOff    69s (x10 over 3m59s)  kubelet            spec.containers{tracking-api}: Back-off restarting failed container tracking-api in pod tracking-api-5b8b76bb5d-vcvq8_depot(ac6b2f57-2f1b-410f-aa2f-801b6070148a)

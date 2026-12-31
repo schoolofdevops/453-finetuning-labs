@@ -1,0 +1,71 @@
+{
+  "schema": "reference/1",
+  "answer": {
+    "schema": "answer/1",
+    "verdict": "diagnosed",
+    "cause_code": "probes.readiness-wrong-port",
+    "component": {
+      "kind": "Deployment",
+      "name": "tracking-api",
+      "namespace": "quayside"
+    },
+    "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4"
+    ],
+    "confidence": "high",
+    "unknowns": [],
+    "next_check": "Compare the port of the readiness probe with the port the container listens on: kubectl -n quayside get deployment tracking-api -o jsonpath='{.spec.template.spec.containers[0].readinessProbe}'"
+  },
+  "acceptable": [],
+  "decisive_ids": [
+    "E1",
+    "E2",
+    "E3",
+    "E4"
+  ],
+  "supporting_ids": [],
+  "claims": [
+    {
+      "claim": "The readiness probe asks for /healthz on port 80.",
+      "evidence": [
+        {
+          "id": "E2",
+          "contains": "Readiness:      http-get http://:80/healthz delay=0s timeout=1s period=5s successThreshold=1 failureThreshold=3"
+        },
+        {
+          "id": "E4",
+          "contains": "port: 80"
+        }
+      ]
+    },
+    {
+      "claim": "The service started without an error and listens on port 8080, so nothing answers on 80.",
+      "evidence": [
+        {
+          "id": "E3",
+          "contains": "listening on port 8080"
+        },
+        {
+          "id": "E1",
+          "contains": ":80: connect: connection refused"
+        }
+      ]
+    },
+    {
+      "claim": "The container runs and has not restarted, but it is never marked ready.",
+      "evidence": [
+        {
+          "id": "E2",
+          "contains": "Ready:          False"
+        },
+        {
+          "id": "E2",
+          "contains": "Restart Count:  0"
+        }
+      ]
+    }
+  ]
+}

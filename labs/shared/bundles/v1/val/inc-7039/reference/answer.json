@@ -1,0 +1,58 @@
+{
+  "schema": "reference/1",
+  "answer": {
+    "schema": "answer/1",
+    "verdict": "insufficient-evidence",
+    "cause_code": null,
+    "component": null,
+    "evidence_ids": [
+      "E2"
+    ],
+    "confidence": "high",
+    "unknowns": [
+      "Why the tracking-api container exits with code 1: its log is not in the evidence.",
+      "Whether the address in LABEL_PRINTER_URL is right: nothing in the evidence shows the name or port of the label-printer Service."
+    ],
+    "next_check": "Read the log of the container's previous run: kubectl -n quayside logs deployment/tracking-api --previous"
+  },
+  "acceptable": [],
+  "decisive_ids": [
+    "E2"
+  ],
+  "supporting_ids": [
+    "E1"
+  ],
+  "claims": [
+    {
+      "claim": "The tracking-api container exits with code 1 and has been restarted; the evidence shows that it fails, not why.",
+      "evidence": [
+        {
+          "id": "E2",
+          "contains": "Exit Code:    1"
+        },
+        {
+          "id": "E2",
+          "contains": "Restart Count:  4"
+        }
+      ]
+    },
+    {
+      "claim": "The events show only the consequences: the back-off between restarts.",
+      "evidence": [
+        {
+          "id": "E1",
+          "contains": "Back-off restarting failed container"
+        }
+      ]
+    },
+    {
+      "claim": "The environment is visible, and no value in it is shown to be wrong by this evidence.",
+      "evidence": [
+        {
+          "id": "E2",
+          "contains": "LABEL_PRINTER_URL:  http://label-printers.quayside.svc:8080"
+        }
+      ]
+    }
+  ]
+}

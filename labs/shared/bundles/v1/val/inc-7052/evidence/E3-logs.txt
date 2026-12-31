@@ -1,0 +1,4 @@
+2026-12-27T13:12:48.598085655Z 2026-12-27 13:12:48,597 INFO tracking-api starting tracking-api version 2.4.1
+2026-12-27T13:12:48.598671571Z 2026-12-27 13:12:48,598 INFO tracking-api loading configuration from environment
+2026-12-27T13:12:48.598682530Z 2026-12-27 13:12:48,598 ERROR tracking-api configuration error: required environment variable LABEL_PRINTER_URL is not set
+2026-12-27T13:12:48.598686571Z 2026-12-27 13:12:48,598 ERROR tracking-api startup aborted

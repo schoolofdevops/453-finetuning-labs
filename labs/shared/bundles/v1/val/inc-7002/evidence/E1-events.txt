@@ -1,0 +1,23 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+54s         Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+54s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-84cddfc7fd from 0 to 1
+54s         Normal    SuccessfulCreate    replicaset/tracking-api-84cddfc7fd    Created pod: tracking-api-84cddfc7fd-zdb8c
+54s         Normal    Scheduled           pod/label-printer-544c9ccc69-dvkbp    Successfully assigned depot/label-printer-544c9ccc69-dvkbp to ft-seed-control-plane
+54s         Normal    Scheduled           pod/tracking-api-84cddfc7fd-zdb8c     Successfully assigned depot/tracking-api-84cddfc7fd-zdb8c to ft-seed-control-plane
+54s         Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-dvkbp
+53s         Normal    Pulled              pod/tracking-api-84cddfc7fd-zdb8c     Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+53s         Warning   Unhealthy           pod/label-printer-544c9ccc69-dvkbp    Readiness probe failed: Get "http://10.244.0.8:8080/healthz": dial tcp 10.244.0.8:8080: connect: connection refused
+53s         Normal    Pulled              pod/label-printer-544c9ccc69-dvkbp    Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+53s         Normal    Created             pod/label-printer-544c9ccc69-dvkbp    Container created
+53s         Normal    Started             pod/tracking-api-84cddfc7fd-zdb8c     Container started
+53s         Normal    Created             pod/tracking-api-84cddfc7fd-zdb8c     Container created
+53s         Normal    Started             pod/label-printer-544c9ccc69-dvkbp    Container started
+51s         Warning   Unhealthy           pod/tracking-api-84cddfc7fd-zdb8c     Readiness probe failed: Get "http://10.244.0.9:8080/healthz": dial tcp 10.244.0.9:8080: connect: connection refused
+46s         Normal    SuccessfulCreate    replicaset/tracking-api-784cffbc45    Created pod: tracking-api-784cffbc45-dhkrb
+46s         Normal    Scheduled           pod/tracking-api-784cffbc45-dhkrb     Successfully assigned depot/tracking-api-784cffbc45-dhkrb to ft-seed-control-plane
+46s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-784cffbc45 from 0 to 1
+27s         Normal    Pulling             pod/tracking-api-784cffbc45-dhkrb     Pulling image "python:3.99-alpine"
+26s         Warning   Failed              pod/tracking-api-784cffbc45-dhkrb     Error: ErrImagePull
+26s         Warning   Failed              pod/tracking-api-784cffbc45-dhkrb     Failed to pull image "python:3.99-alpine": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/library/python:3.99-alpine": failed to resolve reference "docker.io/library/python:3.99-alpine": docker.io/library/python:3.99-alpine: not found
+12s         Warning   Failed              pod/tracking-api-784cffbc45-dhkrb     Error: ImagePullBackOff
+12s         Normal    BackOff             pod/tracking-api-784cffbc45-dhkrb     Back-off pulling image "python:3.99-alpine"

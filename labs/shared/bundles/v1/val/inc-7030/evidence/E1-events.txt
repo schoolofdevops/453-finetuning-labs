@@ -1,0 +1,14 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+2m11s       Normal    SuccessfulCreate    replicaset/tracking-api-5794f76746    Created pod: tracking-api-5794f76746-5wxlg
+2m11s       Normal    Pulled              pod/label-printer-544c9ccc69-n7c5h    Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+2m11s       Normal    Created             pod/label-printer-544c9ccc69-n7c5h    Container created
+2m11s       Normal    Scheduled           pod/label-printer-544c9ccc69-n7c5h    Successfully assigned fleet/label-printer-544c9ccc69-n7c5h to ft-seed-control-plane
+2m11s       Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-n7c5h
+2m11s       Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+2m11s       Normal    Scheduled           pod/tracking-api-5794f76746-5wxlg     Successfully assigned fleet/tracking-api-5794f76746-5wxlg to ft-seed-control-plane
+2m11s       Normal    Pulled              pod/tracking-api-5794f76746-5wxlg     Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+2m11s       Normal    Created             pod/tracking-api-5794f76746-5wxlg     Container created
+2m11s       Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-5794f76746 from 0 to 1
+2m10s       Normal    Started             pod/label-printer-544c9ccc69-n7c5h    Container started
+2m10s       Normal    Started             pod/tracking-api-5794f76746-5wxlg     Container started
+2m5s        Warning   Unhealthy           pod/tracking-api-5794f76746-5wxlg     Readiness probe failed: Get "http://10.244.0.82:8080/healthz": dial tcp 10.244.0.82:8080: connect: connection refused

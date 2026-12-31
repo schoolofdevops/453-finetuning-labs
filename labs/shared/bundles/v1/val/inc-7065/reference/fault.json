@@ -1,0 +1,12 @@
+{
+  "schema": "fault/1",
+  "blueprint_id": "bp-v17",
+  "mechanism": "scheduling.node-selector-unsatisfiable",
+  "component": {
+    "kind": "Deployment",
+    "name": "tracking-api",
+    "namespace": "quayside"
+  },
+  "fault": "The Pod asks for a node labelled gpu=a100. No node has that label, so the Pod cannot be scheduled.",
+  "repair": "Remove the node selector (healthy.yaml)."
+}

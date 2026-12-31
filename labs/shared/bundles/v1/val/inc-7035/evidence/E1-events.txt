@@ -1,0 +1,18 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+96s         Normal    Scheduled           pod/tracking-api-77b77cd7f4-hlsgf     Successfully assigned quayside/tracking-api-77b77cd7f4-hlsgf to ft-seed-control-plane
+90s         Warning   FailedScheduling    pod/tracking-api-c46c7b85b-7xshd      0/1 nodes are available: 1 node(s) didn't match Pod's node affinity/selector. preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+96s         Normal    Scheduled           pod/label-printer-544c9ccc69-fxwth    Successfully assigned quayside/label-printer-544c9ccc69-fxwth to ft-seed-control-plane
+97s         Normal    Pulled              pod/tracking-api-77b77cd7f4-hlsgf     Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+97s         Normal    Started             pod/tracking-api-77b77cd7f4-hlsgf     Container started
+97s         Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-fxwth
+97s         Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+97s         Normal    Started             pod/label-printer-544c9ccc69-fxwth    Container started
+97s         Normal    Created             pod/label-printer-544c9ccc69-fxwth    Container created
+97s         Normal    Created             pod/tracking-api-77b77cd7f4-hlsgf     Container created
+97s         Warning   Unhealthy           pod/label-printer-544c9ccc69-fxwth    Readiness probe failed: Get "http://10.244.0.104:8080/healthz": dial tcp 10.244.0.104:8080: connect: connection refused
+97s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-77b77cd7f4 from 0 to 1
+97s         Normal    SuccessfulCreate    replicaset/tracking-api-77b77cd7f4    Created pod: tracking-api-77b77cd7f4-hlsgf
+97s         Normal    Pulled              pod/label-printer-544c9ccc69-fxwth    Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+96s         Warning   Unhealthy           pod/tracking-api-77b77cd7f4-hlsgf     Readiness probe failed: Get "http://10.244.0.103:8080/healthz": dial tcp 10.244.0.103:8080: connect: connection refused
+91s         Normal    SuccessfulCreate    replicaset/tracking-api-c46c7b85b     Created pod: tracking-api-c46c7b85b-7xshd
+91s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-c46c7b85b from 0 to 1

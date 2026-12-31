@@ -1,0 +1,61 @@
+{
+  "schema": "reference/1",
+  "answer": {
+    "schema": "answer/1",
+    "verdict": "diagnosed",
+    "cause_code": "scheduling.node-selector-unsatisfiable",
+    "component": {
+      "kind": "Deployment",
+      "name": "tracking-api",
+      "namespace": "quayside"
+    },
+    "evidence_ids": [
+      "E1",
+      "E2",
+      "E4"
+    ],
+    "confidence": "high",
+    "unknowns": [],
+    "next_check": "List the nodes with their labels and look for gpu=a100: kubectl get nodes --show-labels"
+  },
+  "acceptable": [],
+  "decisive_ids": [
+    "E1",
+    "E2",
+    "E4"
+  ],
+  "supporting_ids": [],
+  "claims": [
+    {
+      "claim": "The new Pod cannot be placed on any node: the only node does not match the Pod's node selector.",
+      "evidence": [
+        {
+          "id": "E1",
+          "contains": "0/1 nodes are available: 1 node(s) didn't match Pod's node affinity/selector"
+        }
+      ]
+    },
+    {
+      "claim": "The Pod asks for a node labelled gpu=a100.",
+      "evidence": [
+        {
+          "id": "E2",
+          "contains": "Node-Selectors:              gpu=a100"
+        },
+        {
+          "id": "E4",
+          "contains": "gpu: a100"
+        }
+      ]
+    },
+    {
+      "claim": "The Pod is Pending: it was never placed, so no container has started.",
+      "evidence": [
+        {
+          "id": "E2",
+          "contains": "Status:           Pending"
+        }
+      ]
+    }
+  ]
+}

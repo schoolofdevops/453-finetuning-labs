@@ -1,0 +1,20 @@
+{
+  "schema": "run/1",
+  "run_id": "20261230T080313-71e4",
+  "kind": "eval",
+  "evidence": "supplied",
+  "system": "F1",
+  "dataset": {
+    "split": "val",
+    "records": 80
+  },
+  "source": {
+    "file": "F1-val-20261230T074100-2010.jsonl",
+    "sha256": "35a2571c9f892cc9e316b5d08038ad1fd58cb8ab4d5a3a68a87095f48da81959",
+    "run_id": "20261230T074100-2010"
+  },
+  "scorer": {
+    "impl": "kit",
+    "sha256": null
+  }
+}

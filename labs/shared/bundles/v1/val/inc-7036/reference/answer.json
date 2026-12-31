@@ -1,0 +1,63 @@
+{
+  "schema": "reference/1",
+  "answer": {
+    "schema": "answer/1",
+    "verdict": "diagnosed",
+    "cause_code": "service-networking.selector-mismatch",
+    "component": {
+      "kind": "Service",
+      "name": "tracking-api",
+      "namespace": "depot"
+    },
+    "evidence_ids": [
+      "E2",
+      "E3"
+    ],
+    "confidence": "high",
+    "unknowns": [],
+    "next_check": "List the Pods that carry the label the Service selects, and expect none: kubectl -n depot get pods -l name=tracking-api"
+  },
+  "acceptable": [],
+  "decisive_ids": [
+    "E2",
+    "E3"
+  ],
+  "supporting_ids": [],
+  "claims": [
+    {
+      "claim": "The Service tracking-api selects Pods labelled name=tracking-api and has no endpoints, so requests to it reach nothing.",
+      "evidence": [
+        {
+          "id": "E2",
+          "contains": "Selector:                 name=tracking-api"
+        },
+        {
+          "id": "E2",
+          "contains": "Endpoints:"
+        }
+      ]
+    },
+    {
+      "claim": "The Pod of tracking-api is labelled app=tracking-api, a different label, so the Service does not select it.",
+      "evidence": [
+        {
+          "id": "E3",
+          "contains": "Labels:           app=tracking-api"
+        }
+      ]
+    },
+    {
+      "claim": "The Pod itself is running and ready, with no restarts; the fault is in the Service, not in the workload.",
+      "evidence": [
+        {
+          "id": "E3",
+          "contains": "Restart Count:  0"
+        },
+        {
+          "id": "E3",
+          "contains": "Ready:          True"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+45s         Warning   FailedScheduling    pod/tracking-api-789c985fd9-ctl6d     0/1 nodes are available: 1 node(s) didn't match Pod's node affinity/selector. preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+51s         Normal    Scheduled           pod/label-printer-544c9ccc69-nvb45    Successfully assigned harbour/label-printer-544c9ccc69-nvb45 to ft-seed-control-plane
+51s         Normal    Scheduled           pod/tracking-api-896d5fb5b-g5thl      Successfully assigned harbour/tracking-api-896d5fb5b-g5thl to ft-seed-control-plane
+51s         Normal    Started             pod/tracking-api-896d5fb5b-g5thl      Container started
+51s         Normal    Pulled              pod/tracking-api-896d5fb5b-g5thl      Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+51s         Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-nvb45
+51s         Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+51s         Normal    Started             pod/label-printer-544c9ccc69-nvb45    Container started
+51s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-896d5fb5b from 0 to 1
+51s         Normal    Created             pod/label-printer-544c9ccc69-nvb45    Container created
+51s         Warning   Unhealthy           pod/label-printer-544c9ccc69-nvb45    Readiness probe failed: Get "http://10.244.0.190:8080/healthz": dial tcp 10.244.0.190:8080: connect: connection refused
+51s         Normal    Created             pod/tracking-api-896d5fb5b-g5thl      Container created
+51s         Normal    Pulled              pod/label-printer-544c9ccc69-nvb45    Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+51s         Normal    SuccessfulCreate    replicaset/tracking-api-896d5fb5b     Created pod: tracking-api-896d5fb5b-g5thl
+50s         Warning   Unhealthy           pod/tracking-api-896d5fb5b-g5thl      Readiness probe failed: Get "http://10.244.0.191:8080/healthz": dial tcp 10.244.0.191:8080: connect: connection refused
+45s         Normal    SuccessfulCreate    replicaset/tracking-api-789c985fd9    Created pod: tracking-api-789c985fd9-ctl6d
+45s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-789c985fd9 from 0 to 1

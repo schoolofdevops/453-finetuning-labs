@@ -1,0 +1,73 @@
+Name:             tracking-api-9d9974f46-rm6pc
+Namespace:        fleet
+Priority:         0
+Service Account:  default
+Node:             ft-seed-control-plane/172.18.0.2
+Start Time:       Mon, 28 Dec 2026 10:56:28 +0530
+Labels:           app=tracking-api
+                  pod-template-hash=9d9974f46
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.109
+IPs:
+  IP:           10.244.0.109
+Controlled By:  ReplicaSet/tracking-api-9d9974f46
+Containers:
+  tracking-api:
+    Container ID:  containerd://d4605be5583992dec6b55ba6a70e20b2d1c136024b2fe2dd11e05f1f5329d632
+    Image:         python:3.12-alpine
+    Image ID:      docker.io/library/python@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
+    Port:          8080/TCP
+    Host Port:     0/TCP
+    Command:
+      python
+      /app/tracking_api.py
+    State:          Running
+      Started:      Mon, 28 Dec 2026 10:59:39 +0530
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    1
+      Started:      Mon, 28 Dec 2026 10:58:22 +0530
+      Finished:     Mon, 28 Dec 2026 10:59:12 +0530
+    Ready:          False
+    Restart Count:  3
+    Readiness:      http-get http://:8080/healthz delay=0s timeout=1s period=5s successThreshold=1 failureThreshold=3
+    Environment:
+      PORT:               8080
+      TRACKING_DB_URL:    postgres://tracking@parcel-db.fleet.svc:5432/parcels
+      LABEL_PRINTER_URL:  http://label-printer.fleet.svc:9090
+      DEPENDENCY_CHECK:   enabled
+    Mounts:
+      /app from app (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-8fk9b (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  app:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      app-code
+    Optional:  false
+  kube-api-access-8fk9b:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                  From               Message
+  ----     ------     ----                 ----               -------
+  Normal   Scheduled  4m                   default-scheduler  Successfully assigned fleet/tracking-api-9d9974f46-rm6pc to ft-seed-control-plane
+  Warning  Unhealthy  2m18s (x24 over 4m)  kubelet            spec.containers{tracking-api}: Readiness probe failed: Get "http://10.244.0.109:8080/healthz": dial tcp 10.244.0.109:8080: connect: connection refused
+  Warning  BackOff    2m18s                kubelet            spec.containers{tracking-api}: Back-off restarting failed container tracking-api in pod tracking-api-9d9974f46-rm6pc_fleet(cc2bb078-34f4-4ba9-afc0-ec03fb4d5773)
+  Normal   Pulled     49s (x4 over 4m)     kubelet            spec.containers{tracking-api}: Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+  Normal   Created    49s (x4 over 4m)     kubelet            spec.containers{tracking-api}: Container created
+  Normal   Started    49s (x4 over 4m)     kubelet            spec.containers{tracking-api}: Container started

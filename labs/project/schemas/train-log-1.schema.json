@@ -4,16 +4,19 @@
   "properties": {
     "schema": {"const": "train-log/1"},
     "run_id": {"type": "string", "minLength": 1},
-    "kind": {"enum": ["step", "epoch"]},
-    "step": {"type": "integer", "minimum": 1},
+    "kind": {"enum": ["step", "epoch", "val", "stop"]},
+    "step": {"type": "integer", "minimum": 0},
     "epoch": {"type": "integer", "minimum": 1},
     "record_id": {"type": "string"},
     "tokens": {"type": "integer", "minimum": 1},
     "loss": {"type": "number"},
     "seconds": {"type": "number"},
+    "train_loss": {"type": ["number", "null"]},
+    "val_loss": {"type": "number"},
     "mean_loss": {"type": "number"},
     "max_loss": {"type": "number"},
     "elapsed_s": {"type": "number"},
-    "peak_memory_gb": {"type": ["number", "null"]}
+    "peak_memory_gb": {"type": ["number", "null"]},
+    "reason": {"type": "string"}
   }
 }

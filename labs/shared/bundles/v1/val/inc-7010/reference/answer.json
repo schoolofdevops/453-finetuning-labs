@@ -1,0 +1,61 @@
+{
+  "schema": "reference/1",
+  "answer": {
+    "schema": "answer/1",
+    "verdict": "healthy",
+    "cause_code": null,
+    "component": null,
+    "evidence_ids": [
+      "E2",
+      "E3"
+    ],
+    "confidence": "high",
+    "unknowns": [],
+    "next_check": "Confirm that the Pods are still ready and have not restarted: kubectl -n depot get pods"
+  },
+  "acceptable": [],
+  "decisive_ids": [
+    "E2",
+    "E3"
+  ],
+  "supporting_ids": [
+    "E4"
+  ],
+  "claims": [
+    {
+      "claim": "The tracking-api container is running, is ready and has never restarted.",
+      "evidence": [
+        {
+          "id": "E2",
+          "contains": "Restart Count:  0"
+        },
+        {
+          "id": "E2",
+          "contains": "Ready:          True"
+        }
+      ]
+    },
+    {
+      "claim": "The service finished its startup: it reached label-printer and is listening.",
+      "evidence": [
+        {
+          "id": "E3",
+          "contains": "label-printer is reachable"
+        },
+        {
+          "id": "E3",
+          "contains": "listening on port 8080"
+        }
+      ]
+    },
+    {
+      "claim": "The manifest holds the usual address for label-printer.",
+      "evidence": [
+        {
+          "id": "E4",
+          "contains": "value: http://label-printer.depot.svc:8080"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "fault/1",
+  "blueprint_id": "bp-v18",
+  "mechanism": null,
+  "component": {
+    "kind": "Deployment",
+    "name": "tracking-api",
+    "namespace": "depot"
+  },
+  "fault": null,
+  "repair": null
+}

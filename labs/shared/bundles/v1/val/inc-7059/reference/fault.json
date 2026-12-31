@@ -1,0 +1,12 @@
+{
+  "schema": "fault/1",
+  "blueprint_id": "bp-v15",
+  "mechanism": "probes.readiness-wrong-port",
+  "component": {
+    "kind": "Deployment",
+    "name": "tracking-api",
+    "namespace": "quayside"
+  },
+  "fault": "The readiness probe checks port 80. The service listens on 8080, so the Pod is never ready.",
+  "repair": "Set the readiness probe port to 8080 (healthy.yaml)."
+}

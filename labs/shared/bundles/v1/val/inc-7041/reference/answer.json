@@ -1,0 +1,61 @@
+{
+  "schema": "reference/1",
+  "answer": {
+    "schema": "answer/1",
+    "verdict": "diagnosed",
+    "cause_code": "config.wrong-command",
+    "component": {
+      "kind": "Deployment",
+      "name": "tracking-api",
+      "namespace": "harbour"
+    },
+    "evidence_ids": [
+      "E3",
+      "E4"
+    ],
+    "confidence": "high",
+    "unknowns": [],
+    "next_check": "Read the container command in the Deployment and compare the file name with the files mounted under /app: kubectl -n harbour get deployment tracking-api -o yaml"
+  },
+  "acceptable": [],
+  "decisive_ids": [
+    "E3",
+    "E4"
+  ],
+  "supporting_ids": [
+    "E2"
+  ],
+  "claims": [
+    {
+      "claim": "The container exits at once because the file it is told to run does not exist.",
+      "evidence": [
+        {
+          "id": "E3",
+          "contains": "python: can't open file '/app/track.py': [Errno 2] No such file or directory"
+        }
+      ]
+    },
+    {
+      "claim": "The Deployment's start command names /app/track.py.",
+      "evidence": [
+        {
+          "id": "E4",
+          "contains": "- /app/track.py"
+        }
+      ]
+    },
+    {
+      "claim": "The container exits with code 2 and is in a restart loop.",
+      "evidence": [
+        {
+          "id": "E2",
+          "contains": "Exit Code:    2"
+        },
+        {
+          "id": "E2",
+          "contains": "CrashLoopBackOff"
+        }
+      ]
+    }
+  ]
+}

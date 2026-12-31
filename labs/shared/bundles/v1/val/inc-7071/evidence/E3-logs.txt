@@ -1,0 +1,6 @@
+2026-12-27T13:05:05.741835684Z 2026-12-27 13:05:05,741 INFO tracking-api starting tracking-api version 2.4.1
+2026-12-27T13:05:05.741985434Z 2026-12-27 13:05:05,741 INFO tracking-api loading configuration from environment
+2026-12-27T13:05:05.765177851Z 2026-12-27 13:05:05,765 WARNING tracking-api label-printer check 1 of 10 failed: GET http://label-printer.fleet.svc:8080/healthz: <urlopen error [Errno 111] Connection refused>
+2026-12-27T13:05:07.769199018Z 2026-12-27 13:05:07,768 INFO tracking-api label-printer is reachable
+2026-12-27T13:05:07.769223268Z 2026-12-27 13:05:07,768 INFO tracking-api connected to parcel database
+2026-12-27T13:05:07.769225477Z 2026-12-27 13:05:07,768 INFO tracking-api listening on port 8080

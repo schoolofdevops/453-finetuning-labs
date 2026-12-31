@@ -1,0 +1,18 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+2m          Warning   FailedScheduling    pod/tracking-api-5c597b9dd7-qx6sp     0/1 nodes are available: 1 node(s) didn't match Pod's node affinity/selector. preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+2m11s       Normal    Scheduled           pod/label-printer-544c9ccc69-x5cdx    Successfully assigned depot/label-printer-544c9ccc69-x5cdx to ft-seed-control-plane
+2m11s       Normal    Scheduled           pod/tracking-api-84cddfc7fd-rngvk     Successfully assigned depot/tracking-api-84cddfc7fd-rngvk to ft-seed-control-plane
+2m11s       Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-84cddfc7fd from 0 to 1
+2m11s       Normal    SuccessfulCreate    replicaset/tracking-api-84cddfc7fd    Created pod: tracking-api-84cddfc7fd-rngvk
+2m11s       Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-x5cdx
+2m11s       Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+2m10s       Normal    Started             pod/tracking-api-84cddfc7fd-rngvk     Container started
+2m10s       Warning   Unhealthy           pod/label-printer-544c9ccc69-x5cdx    Readiness probe failed: Get "http://10.244.0.162:8080/healthz": dial tcp 10.244.0.162:8080: connect: connection refused
+2m10s       Normal    Pulled              pod/tracking-api-84cddfc7fd-rngvk     Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+2m10s       Normal    Created             pod/tracking-api-84cddfc7fd-rngvk     Container created
+2m10s       Normal    Started             pod/label-printer-544c9ccc69-x5cdx    Container started
+2m10s       Normal    Created             pod/label-printer-544c9ccc69-x5cdx    Container created
+2m10s       Normal    Pulled              pod/label-printer-544c9ccc69-x5cdx    Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+2m5s        Warning   Unhealthy           pod/tracking-api-84cddfc7fd-rngvk     Readiness probe failed: Get "http://10.244.0.163:8080/healthz": dial tcp 10.244.0.163:8080: connect: connection refused
+2m          Normal    SuccessfulCreate    replicaset/tracking-api-5c597b9dd7    Created pod: tracking-api-5c597b9dd7-qx6sp
+2m          Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-5c597b9dd7 from 0 to 1

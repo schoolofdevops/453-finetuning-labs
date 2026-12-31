@@ -147,7 +147,14 @@
     },
     "train": {
       "compute_dtype": "float16",
-      "note": "Training and answering with an adapter use float16 compute on the free T4 card. Measured in the school's GPU session of 2026-12-28: bfloat16 was about five times slower per step on this card (module 12 research, probe 4)."
+      "note": "Training and answering with an adapter use float16 compute on the free T4 card. Measured in the school's GPU session of 2026-12-28: bfloat16 was about five times slower per step on this card (module 12 research, probe 4).",
+      "estimate": {
+        "seconds_per_step": 3.6,
+        "seconds_per_validation_record": 1.15,
+        "adapter_mb_at_rank_16": 70,
+        "state_mb_at_rank_16": 140,
+        "card": "Tesla T4"
+      }
     }
   }
 }

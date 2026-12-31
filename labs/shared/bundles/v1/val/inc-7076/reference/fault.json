@@ -1,0 +1,12 @@
+{
+  "schema": "fault/1",
+  "blueprint_id": "bp-v19",
+  "mechanism": null,
+  "component": {
+    "kind": "Deployment",
+    "name": "tracking-api",
+    "namespace": "depot"
+  },
+  "fault": "LABEL_PRINTER_URL names the host label-printer-svc, which does not exist. The startup check fails and the service exits. Logs and the manifest are left out of the evidence on purpose.",
+  "repair": "Set LABEL_PRINTER_URL to the host label-printer (healthy.yaml)."
+}

@@ -1,0 +1,5 @@
+deployment "label-printer" successfully rolled out
+deployment "tracking-api" successfully rolled out
+NAME                            READY   STATUS        RESTARTS   AGE
+tracking-api-76c564c4c4-glhj7   0/1     Terminating   0          2m1s
+tracking-api-84cddfc7fd-xk6jf   1/1     Running       0          2m7s

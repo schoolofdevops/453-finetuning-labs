@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: tracking-api
+  namespace: quayside
+spec:
+  clusterIP: 10.96.17.224
+  clusterIPs:
+    - 10.96.17.224
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+    - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+    - port: 80
+      protocol: TCP
+      targetPort: 8080
+  selector:
+    name: tracking-api
+  sessionAffinity: None
+  type: ClusterIP

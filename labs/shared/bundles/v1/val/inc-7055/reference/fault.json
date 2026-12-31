@@ -1,0 +1,12 @@
+{
+  "schema": "fault/1",
+  "blueprint_id": "bp-v14",
+  "mechanism": "image.tag-not-found",
+  "component": {
+    "kind": "Deployment",
+    "name": "tracking-api",
+    "namespace": "fleet"
+  },
+  "fault": "The image tag is python:3.12-alpin, a version the registry does not have. The image cannot be pulled.",
+  "repair": "Correct the image to python:3.12-alpine (healthy.yaml)."
+}

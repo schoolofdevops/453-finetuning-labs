@@ -1,0 +1,56 @@
+Name:             tracking-api-bd5845c9-ghbmn
+Namespace:        quayside
+Priority:         0
+Service Account:  default
+Node:             <none>
+Labels:           app=tracking-api
+                  pod-template-hash=bd5845c9
+Annotations:      <none>
+Status:           Pending
+IP:               
+IPs:              <none>
+Controlled By:    ReplicaSet/tracking-api-bd5845c9
+Containers:
+  tracking-api:
+    Image:      python:3.12-alpine
+    Port:       8080/TCP
+    Host Port:  0/TCP
+    Command:
+      python
+      /app/tracking_api.py
+    Readiness:  http-get http://:8080/healthz delay=0s timeout=1s period=5s successThreshold=1 failureThreshold=3
+    Environment:
+      PORT:               8080
+      TRACKING_DB_URL:    postgres://tracking@parcel-db.quayside.svc:5432/parcels
+      LABEL_PRINTER_URL:  http://label-printer.quayside.svc:8080
+      DEPENDENCY_CHECK:   enabled
+    Mounts:
+      /app from app (rw)
+      /var/lib/parcels from data (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-6zn6q (ro)
+Conditions:
+  Type           Status
+  PodScheduled   False 
+Volumes:
+  app:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      app-code
+    Optional:  false
+  data:
+    Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
+    ClaimName:  parcel-archive
+    ReadOnly:   false
+  kube-api-access-6zn6q:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  2m    default-scheduler  0/1 nodes are available: persistentvolumeclaim "parcel-archive" not found. not found

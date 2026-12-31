@@ -1,0 +1,26 @@
+{
+  "schema": "evidence/1",
+  "items": [
+    {
+      "id": "E1",
+      "kind": "events",
+      "path": "E1-events.txt",
+      "captured_s": 90,
+      "lines": 17
+    },
+    {
+      "id": "E2",
+      "kind": "describe-replicaset",
+      "path": "E2-describe-replicaset.txt",
+      "captured_s": 90,
+      "lines": 82
+    },
+    {
+      "id": "E3",
+      "kind": "manifest",
+      "path": "E3-manifest.yaml",
+      "captured_s": 90,
+      "lines": 70
+    }
+  ]
+}

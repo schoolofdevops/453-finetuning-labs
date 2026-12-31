@@ -1,0 +1,18 @@
+LAST SEEN   TYPE      REASON              OBJECT                                MESSAGE
+90s         Warning   FailedScheduling    pod/tracking-api-5b487cb597-4ml5z     0/1 nodes are available: persistentvolumeclaim "parcel-archive" not found. not found
+96s         Normal    Scheduled           pod/label-printer-544c9ccc69-nqwrz    Successfully assigned harbour/label-printer-544c9ccc69-nqwrz to ft-seed-control-plane
+96s         Normal    Scheduled           pod/tracking-api-896d5fb5b-f6n4s      Successfully assigned harbour/tracking-api-896d5fb5b-f6n4s to ft-seed-control-plane
+97s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-896d5fb5b from 0 to 1
+97s         Normal    SuccessfulCreate    replicaset/tracking-api-896d5fb5b     Created pod: tracking-api-896d5fb5b-f6n4s
+97s         Normal    SuccessfulCreate    replicaset/label-printer-544c9ccc69   Created pod: label-printer-544c9ccc69-nqwrz
+97s         Normal    ScalingReplicaSet   deployment/label-printer              Scaled up replica set label-printer-544c9ccc69 from 0 to 1
+96s         Normal    Started             pod/tracking-api-896d5fb5b-f6n4s      Container started
+96s         Warning   Unhealthy           pod/label-printer-544c9ccc69-nqwrz    Readiness probe failed: Get "http://10.244.0.108:8080/healthz": dial tcp 10.244.0.108:8080: connect: connection refused
+96s         Normal    Pulled              pod/tracking-api-896d5fb5b-f6n4s      Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+96s         Normal    Created             pod/tracking-api-896d5fb5b-f6n4s      Container created
+96s         Normal    Started             pod/label-printer-544c9ccc69-nqwrz    Container started
+96s         Warning   Unhealthy           pod/tracking-api-896d5fb5b-f6n4s      Readiness probe failed: Get "http://10.244.0.107:8080/healthz": dial tcp 10.244.0.107:8080: connect: connection refused
+96s         Normal    Created             pod/label-printer-544c9ccc69-nqwrz    Container created
+96s         Normal    Pulled              pod/label-printer-544c9ccc69-nqwrz    Container image "python:3.12-alpine" already present on machine and can be accessed by the pod
+91s         Normal    SuccessfulCreate    replicaset/tracking-api-5b487cb597    Created pod: tracking-api-5b487cb597-4ml5z
+91s         Normal    ScalingReplicaSet   deployment/tracking-api               Scaled up replica set tracking-api-5b487cb597 from 0 to 1

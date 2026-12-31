@@ -379,6 +379,16 @@ class TorchBackend:
     def save_adapter(self, handle, folder):
         handle.save_pretrained(str(folder))
 
+    def restore_adapter(self, handle, folder):
+        """Put a checkpoint's adapter weights into the adapter that is already attached (for --resume)."""
+        from peft import set_peft_model_state_dict
+        from safetensors.torch import load_file
+        result = set_peft_model_state_dict(handle, load_file(str(Path(folder) / "adapter_model.safetensors"), device="cuda"))
+        unexpected = getattr(result, "unexpected_keys", None) or []
+        if unexpected:
+            raise KitError(f"the adapter in {folder} does not fit this config ({len(unexpected)} weights it holds have no place in "
+                           "the model). Use the same adapter rank, alpha and target_modules the run was started with")
+
     def load_adapter(self, handle, folder):
         from peft import PeftModel
         model = PeftModel.from_pretrained(handle, str(folder))
@@ -407,18 +417,57 @@ class _Trainer:
     def permutation(self, n):
         return self.torch.randperm(n).tolist()
 
-    def step(self, prompt_ids, answer_ids):
+    def _forward(self, prompt_ids, answer_ids):
         torch = self.torch
+        ids = torch.tensor([prompt_ids + answer_ids], device="cuda")
+        labels = torch.tensor([[-100] * len(prompt_ids) + answer_ids], device="cuda")
+        with torch.autocast("cuda", dtype=self.compute):
+            return self.model(input_ids=ids, labels=labels).loss
+
+    def step(self, prompt_ids, answer_ids, scale=1.0, update=True):
+        """One record. The gradient is added to what is waiting; with update=True the waiting gradients are applied."""
         try:
-            ids = torch.tensor([prompt_ids + answer_ids], device="cuda")
-            labels = torch.tensor([[-100] * len(prompt_ids) + answer_ids], device="cuda")
-            with torch.autocast("cuda", dtype=self.compute):
-                loss = self.model(input_ids=ids, labels=labels).loss
-            self.scaler.scale(loss).backward()
-            self.scaler.step(self.opt)
-            self.scaler.update()
-            self.opt.zero_grad(set_to_none=True)
-            return loss.item()
+            loss = self._forward(prompt_ids, answer_ids)
+            self.scaler.scale(loss if scale == 1.0 else loss * scale).backward()
+            value = loss.item()
+            if update:
+                self.update()
+            return value
         except self.oom as exc:
             self.opt.zero_grad(set_to_none=True)
             raise OutOfMemory(str(exc).splitlines()[0] if str(exc) else "out of memory") from None
+
+    def update(self):
+        self.scaler.step(self.opt)
+        self.scaler.update()
+        self.opt.zero_grad(set_to_none=True)
+
+    def validation_loss(self, items):
+        """The mean loss over the encoded records, no gradients. The model goes back to training mode afterwards."""
+        torch = self.torch
+        self.model.eval()
+        try:
+            with torch.no_grad():
+                losses = [self._forward(item["prompt"], item["answer"]).item() for item in items]
+        except self.oom as exc:
+            torch.cuda.empty_cache()
+            raise OutOfMemory(str(exc).splitlines()[0] if str(exc) else "out of memory") from None
+        finally:
+            self.model.train()
+        return sum(losses) / len(losses)
+
+    def save_state(self, folder, extra):
+        """Optimiser, gradient scaler, random generators and the loop's position (`extra`), next to the adapter in `folder`."""
+        torch = self.torch
+        torch.save({"opt": self.opt.state_dict(), "scaler": self.scaler.state_dict(), "rng": torch.get_rng_state(),
+                    "cuda_rng": torch.cuda.get_rng_state_all(), "extra": extra}, Path(folder) / "state.pt")
+
+    def load_state(self, folder):
+        """The other half of save_state. Returns the loop's position. The file is one this kit wrote, so full unpickling is fine."""
+        torch = self.torch
+        state = torch.load(Path(folder) / "state.pt", weights_only=False)
+        self.opt.load_state_dict(state["opt"])
+        self.scaler.load_state_dict(state["scaler"])
+        torch.set_rng_state(state["rng"])
+        torch.cuda.set_rng_state_all(state["cuda_rng"])
+        return state["extra"]

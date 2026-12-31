@@ -1,0 +1,1 @@
+Error from server (BadRequest): container "tracking-api" in pod "tracking-api-64c95fd487-4rtcr" is waiting to start: image can't be pulled

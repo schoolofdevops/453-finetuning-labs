@@ -23,6 +23,10 @@
     "grad_accum": {"type": "integer", "minimum": 1},
     "max_seq_len": {"type": "integer", "minimum": 1},
     "gradient_checkpointing": {"type": "boolean"},
-    "seed": {"type": "integer"}
+    "seed": {"type": "integer"},
+    "val_records": {"type": "string", "minLength": 1},
+    "eval_every": {"type": "integer", "minimum": 1},
+    "val_limit": {"type": "integer", "minimum": 1},
+    "max_steps": {"type": "integer", "minimum": 1}
   }
 }

@@ -1,0 +1,94 @@
+{
+  "checks": [
+    {
+      "id": "m13-kit-tests",
+      "describe": "The toolkit's own tests pass",
+      "run": "cd labs && uv run python -m unittest discover -s project/tests 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^OK$"
+      },
+      "hint": "Run: uv run python -m unittest discover -s project/tests and read the first failure."
+    },
+    {
+      "id": "m13-starter-pristine",
+      "describe": "The starter config still asks for validation passes without naming validation records, so the plan refuses it with exit 2",
+      "run": "cd labs && out=$(uv run ft train --config m13/starter/train.json --plan 2>&1); code=$?; echo \"$code $(echo \"$out\" | grep -c val_records)\"",
+      "assert": {
+        "matches": "^2 1\\s*$"
+      },
+      "hint": "m13/starter/train.json was edited. Restore it from the repository; do your work in m13/work/train.json."
+    },
+    {
+      "id": "m13-dataset",
+      "describe": "The unpacked train.jsonl and val.jsonl match the checksums in shared/datasets/v1/manifest.json and hold 600 and 80 lines",
+      "run": "cd labs && uv run python -c \"import json,hashlib; m={f['name']:f for f in json.load(open('shared/datasets/v1/manifest.json'))['files']}; print(' '.join(str(hashlib.sha256(open('m13/work/data/'+n,'rb').read()).hexdigest()==m[n]['sha256'])+':'+str(sum(1 for _ in open('m13/work/data/'+n))) for n in ('train.jsonl','val.jsonl')))\"",
+      "assert": {
+        "matches": "^True:600 True:80\\s*$"
+      },
+      "hint": "Delete m13/work/data and run: bash m13/setup.sh"
+    },
+    {
+      "id": "m13-config",
+      "describe": "m13/work/train.json is a valid config with val_records and eval_every, one epoch and grad_accum 1",
+      "run": "cd labs && jq -r '[has(\"val_records\"), has(\"eval_every\"), .epochs, .grad_accum] | @tsv' m13/work/train.json; uv run ft train --config m13/work/train.json --plan >/dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "^true\\ttrue\\t1\\t1\\s+exit=0\\s*$"
+      },
+      "hint": "Open m13/work/train.json and add \"val_records\": \"m13/work/data/val.jsonl\" next to eval_every. Then run: uv run ft train --config m13/work/train.json --plan"
+    },
+    {
+      "id": "m13-train-run",
+      "describe": "The run manifest of kind train has at least two checkpoints, each with a number as val_loss; the dataset block holds the training and validation hashes; the evidence is measured or supplied",
+      "run": "cd labs && jq -r 'select(.kind==\"train\" and .config.max_steps==null) | [(.train.checkpoints|length>=2), (.train.checkpoints|all(.val_loss|type==\"number\")), (.dataset.sha256|type==\"string\"), (.dataset.validation.sha256|type==\"string\"), .evidence] | @tsv' m13/work/runs/*.json | head -n 1",
+      "assert": {
+        "matches": "^true\\ttrue\\ttrue\\ttrue\\t(measured|supplied)\\s*$"
+      },
+      "hint": "Unzip the download from the notebook into m13/work (unzip -o ~/Downloads/m13-results.zip -d m13/work), or run: bash m13/supplied/use.sh"
+    },
+    {
+      "id": "m13-val-improved",
+      "describe": "In the train log of that run the lowest validation loss is below the validation loss at step 0 (an ordering, never a number)",
+      "run": "cd labs && run=$(jq -r 'select(.kind==\"train\" and .config.max_steps==null) | .run_id' m13/work/runs/*.json | head -n 1); jq -s -r '[.[]|select(.kind==\"val\")] | if length>1 and (map(.val_loss)|min) < .[0].val_loss then \"improved\" else \"not\" end' m13/work/train-logs/$run.jsonl",
+      "assert": {
+        "matches": "^improved\\s*$"
+      },
+      "hint": "Open the train log in m13/work/train-logs: the lines with kind val should show val_loss falling from step 0. Train again with the repaired config if they do not."
+    },
+    {
+      "id": "m13-two-scored",
+      "describe": "Prediction files and score files of 80 records exist for two different checkpoints of that run (joined by the adapter checksum)",
+      "run": "cd labs && main=$(jq -r 'select(.kind==\"train\" and .config.max_steps==null) | .train.checkpoints[].adapter_sha256' m13/work/runs/*.json | sort -u); for f in m13/work/scores/F1-val-*.json; do id=$(jq -r .run_id $f); sha=$(jq -r .model.adapter_sha256 m13/work/runs/$id.json); n=$(jq -r .n $f); lines=$(wc -l < m13/work/predictions/F1-val-$id.jsonl | tr -d ' '); echo \"$main\" | grep -q \"^$sha$\" && echo \"$sha $n $lines\"; done | sort -u | awk '$2==80 && $3==80 {c++} END {print c+0}'",
+      "assert": {
+        "matches": "^([2-9]|[1-9][0-9]+)\\s*$"
+      },
+      "hint": "Answer the 80 validation incidents with two checkpoints (cells d1 and d2), download the results again, then score them: make eval M=m13 BUNDLES=shared/bundles/v1/val"
+    },
+    {
+      "id": "m13-pick",
+      "describe": "m13/work/pick.json is a checkpoint-pick/1 file and names a checkpoint that has a score file",
+      "run": "cd labs && jq -r .schema m13/work/pick.json; step=$(jq -r .step m13/work/pick.json); uv run ft train checkpoints m13/work | awk -v s=\"$step\" '$1==s {print ($0 ~ /not scored/) ? \"unscored\" : \"scored\"}'",
+      "assert": {
+        "matches": "^checkpoint-pick/1\\s+scored\\s*$"
+      },
+      "hint": "Open m13/work/pick.json and fill in step, metrics and reason. The step must be one of the scored rows of: uv run ft train checkpoints m13/work"
+    },
+    {
+      "id": "m13-check-clean",
+      "describe": "ft check m13/work reports no invalid file",
+      "run": "cd labs && uv run ft check m13/work | tail -n 1",
+      "assert": {
+        "matches": "^checked \\d+ files?: 0 invalid\\s*$"
+      },
+      "hint": "Run: uv run ft check m13/work and read the first invalid line."
+    },
+    {
+      "id": "m13-supplied-marked",
+      "describe": "Every run manifest under m13/supplied/ has evidence supplied, and no file there is over 5 MB",
+      "run": "cd labs && jq -rs 'map(.evidence)|unique|join(\",\")' m13/supplied/*/runs/*.json; find m13/supplied -type f -size +5M | wc -l | tr -d ' '",
+      "assert": {
+        "matches": "^supplied\\s+0\\s*$"
+      },
+      "hint": "m13/supplied/ was edited. Restore it from the repository."
+    }
+  ]
+}

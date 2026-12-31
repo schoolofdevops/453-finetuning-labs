@@ -166,6 +166,65 @@ class Run(InTmp):
         self.assertIn("unseen", out)
 
 
+class Validation(InTmp):
+    """Module 13: validation loss, checkpoints, resume, the NaN guard and the plan, from the command line."""
+
+    def setUp(self):
+        super().setUp()
+        make_records("v.jsonl", 2, split="val")
+        self.cfg = {**self.cfg, "val_records": "v.jsonl", "eval_every": 3, "grad_accum": 2}
+        Path("train.json").write_text(json.dumps(self.cfg))
+
+    def test_a_run_prints_a_line_per_validation_pass_and_writes_checkpoints(self):
+        code, out, err = run("train", "--config", "train.json", backend=FakeTrainBackend())
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(sum(1 for l in out.splitlines() if "validation loss" in l), 3)
+        self.assertTrue(Path("work/adapter/step-3/adapter_model.safetensors").is_file())
+        (manifest,) = Path("work/runs").glob("*.json")
+        self.assertEqual(len(json.loads(manifest.read_text())["train"]["checkpoints"]), 2)
+
+    def test_resume_with_nothing_to_resume_from_is_exit_2_and_names_the_folder(self):
+        code, _, err = run("train", "--config", "train.json", "--resume", backend=FakeTrainBackend())
+        self.assertEqual(code, 2)
+        self.assertIn("work/adapter", err)
+        self.assertNotIn("Traceback", err)
+
+    def test_resume_continues_an_interrupted_run(self):
+        with self.assertRaises(RuntimeError):
+            run("train", "--config", "train.json", backend=FakeTrainBackend(crash_at=5))
+        code, out, err = run("train", "--config", "train.json", "--resume", backend=FakeTrainBackend())
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("resuming from", out)
+        (manifest,) = Path("work/runs").glob("*.json")
+        self.assertEqual(json.loads(manifest.read_text())["train"]["resumed_from"]["step"], 3)
+
+    def test_resume_can_name_a_checkpoint_folder(self):
+        with self.assertRaises(RuntimeError):
+            run("train", "--config", "train.json", backend=FakeTrainBackend(crash_at=5))
+        code, _, _ = run("train", "--config", "train.json", "--resume", "work/adapter/step-3", backend=FakeTrainBackend())
+        self.assertEqual(code, 0)
+
+    def test_a_nan_loss_is_exit_1_with_the_learning_rate_advice(self):
+        code, _, err = run("train", "--config", "train.json", backend=FakeTrainBackend(nan_at=5))
+        self.assertEqual(code, 1)
+        self.assertIn("step 5", err)
+        self.assertIn("learning rate", err)
+        self.assertTrue(Path("work/adapter/step-3").is_dir())
+        self.assertTrue(list(Path("work/train-logs").glob("*.jsonl")))
+
+    def test_plan_prints_steps_updates_passes_checkpoints_and_the_estimate(self):
+        code, out, _ = run("train", "--config", "train.json", "--plan")
+        self.assertEqual(code, 0)
+        for text in ("6 steps and 4 updates", "3 validation passes", "2 checkpoints", "Tesla T4", "MB of disk"):
+            self.assertIn(text, out)
+
+    def test_batch_size_two_is_exit_2_and_points_to_grad_accum(self):
+        Path("train.json").write_text(json.dumps({**self.cfg, "batch_size": 2}))
+        code, _, err = run("train", "--config", "train.json", "--plan")
+        self.assertEqual(code, 2)
+        self.assertIn("grad_accum", err)
+
+
 class Adapter(InTmp):
     def make_adapter(self, backend):
         backend.save_adapter(None, "work/adapter")
