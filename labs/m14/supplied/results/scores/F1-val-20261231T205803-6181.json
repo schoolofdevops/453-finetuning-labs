@@ -1,0 +1,89 @@
+{
+  "schema": "scores/1",
+  "run_id": "20261231T205803-6181",
+  "system": "F1",
+  "split": "val",
+  "n": 80,
+  "metrics": {
+    "joint_accuracy": 0.7833333333333333,
+    "component_accuracy": 0.8,
+    "cause_accuracy": 0.7833333333333333,
+    "macro_f1": 0.759090909090909,
+    "evidence_precision": 0.971875,
+    "evidence_recall": 0.925,
+    "abstention_rate": 1.0,
+    "healthy_false_positive_rate": 0.0,
+    "overconfidence_rate": 0.8461538461538461,
+    "valid_rate": 0.975
+  },
+  "counts": {
+    "joint_accuracy": [
+      47,
+      60
+    ],
+    "component_accuracy": [
+      48,
+      60
+    ],
+    "cause_accuracy": [
+      47,
+      60
+    ],
+    "abstention_rate": [
+      12,
+      12
+    ],
+    "healthy_false_positive_rate": [
+      0,
+      8
+    ],
+    "overconfidence_rate": [
+      11,
+      13
+    ],
+    "valid_rate": [
+      78,
+      80
+    ]
+  },
+  "by_family": {
+    "access-control": {
+      "n": 4,
+      "joint_accuracy": 1.0
+    },
+    "config": {
+      "n": 12,
+      "joint_accuracy": 1.0
+    },
+    "dependency": {
+      "n": 4,
+      "joint_accuracy": 0.0
+    },
+    "image": {
+      "n": 8,
+      "joint_accuracy": 1.0
+    },
+    "probes": {
+      "n": 8,
+      "joint_accuracy": 0.0
+    },
+    "resources": {
+      "n": 8,
+      "joint_accuracy": 1.0
+    },
+    "scheduling": {
+      "n": 8,
+      "joint_accuracy": 1.0
+    },
+    "service-networking": {
+      "n": 4,
+      "joint_accuracy": 0.75
+    },
+    "storage": {
+      "n": 4,
+      "joint_accuracy": 1.0
+    }
+  },
+  "scorer": "kit",
+  "per_record": "F1-val-20261231T205803-6181.records.jsonl"
+}

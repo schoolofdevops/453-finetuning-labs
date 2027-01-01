@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "id": "m14-opt-supplied-runs",
+      "describe": "The supplied size, rank and repeat runs validate and each folder has a scored checkpoint",
+      "run": "cd labs && for d in sizes ranks repeat; do uv run ft check m14/supplied/$d | tail -n 1; uv run ft train checkpoints m14/supplied/$d 2>/dev/null | awk '$1 ~ /^[0-9]+$/ && !/not scored/' | wc -l | tr -d ' '; done | paste -sd' ' -",
+      "assert": {
+        "matches": "^(checked \\d+ files?: 0 invalid [1-9][0-9]* ?){3}\\s*$"
+      },
+      "hint": "m14/supplied/ was edited or is not complete yet. Restore it from the repository."
+    },
+    {
+      "id": "m14-opt-everyday",
+      "describe": "The supplied everyday-prompts report is an adapter-prompts/1 file that ft check accepts",
+      "run": "cd labs && f=$(ls m14/supplied/everyday/report/adapter-prompts-*.json 2>/dev/null | head -n 1); [ -n \"$f\" ] && echo \"$(jq -r .schema \"$f\") $(uv run ft check m14/supplied/everyday | tail -n 1)\"",
+      "assert": {
+        "matches": "^adapter-prompts/1 checked \\d+ files?: 0 invalid\\s*$"
+      },
+      "hint": "m14/supplied/everyday/ was edited or is not complete yet. Restore it from the repository."
+    }
+  ]
+}

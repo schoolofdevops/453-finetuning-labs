@@ -1,0 +1,30 @@
+{
+  "schema": "train-config/1",
+  "model": "base",
+  "load": "nf4",
+  "records": "m14/w25/data/train-25.jsonl",
+  "val_records": "m14/w25/data/val.jsonl",
+  "out": "m14/w25/adapter",
+  "adapter": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.0,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ]
+  },
+  "epochs": 1,
+  "learning_rate": 0.0002,
+  "batch_size": 1,
+  "grad_accum": 1,
+  "max_seq_len": 6144,
+  "gradient_checkpointing": true,
+  "seed": 453,
+  "eval_every": 100
+}

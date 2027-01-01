@@ -1,0 +1,6 @@
+{"id": "p1-capital", "prompt": "What is the capital of France? Answer in one sentence."}
+{"id": "p2-sum", "prompt": "What is 17 plus 26? Give only the number."}
+{"id": "p3-python", "prompt": "Write a Python function that returns the largest number in a list."}
+{"id": "p4-email", "prompt": "Write a two-sentence email asking a colleague to move a meeting from Monday to Tuesday."}
+{"id": "p5-explain", "prompt": "Explain in two sentences what a Kubernetes Deployment is."}
+{"id": "p6-translate", "prompt": "Translate into Spanish: The train leaves at nine in the morning."}

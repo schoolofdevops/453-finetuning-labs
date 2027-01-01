@@ -1,0 +1,17 @@
+{
+  "schema": "change-log/1",
+  "from_run": "20261230T045317-0e43",
+  "to_run": "20261231T181556-cd7f",
+  "bucket": {
+    "label": "config.wrong-command",
+    "error_type": "wrong cause",
+    "count": 4
+  },
+  "changes": [
+    {
+      "what": "Added 60 recorded training incidents with the cause config.wrong-command; the training file went from 600 to 660 records. No setting changed.",
+      "why": "All 4 wrong answers of v1 on validation had this cause, and the training set had no record of it."
+    }
+  ],
+  "result": "v2 answers all 4 config.wrong-command incidents correctly and gives no invalid answer, but it now gets all 4 dependency.wrong-address incidents wrong, which v1 answered correctly; joint accuracy is 56 of 60 for both."
+}

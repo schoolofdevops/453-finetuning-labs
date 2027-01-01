@@ -1,0 +1,50 @@
+{
+  "schema": "adapter-prompts/1",
+  "run_id": "20261231T193101-28b1",
+  "adapter_sha256": "83c730a9162db81f58a8d6d0ed2be358324b29604ed40a04c1f247f650bb0953",
+  "evidence": "supplied",
+  "items": [
+    {
+      "id": "p1-capital",
+      "prompt": "What is the capital of France? Answer in one sentence.",
+      "base": "The capital of France is Paris.",
+      "adapter": "The capital of France is Paris.",
+      "same": true
+    },
+    {
+      "id": "p2-sum",
+      "prompt": "What is 17 plus 26? Give only the number.",
+      "base": "33",
+      "adapter": "33",
+      "same": true
+    },
+    {
+      "id": "p3-python",
+      "prompt": "Write a Python function that returns the largest number in a list.",
+      "base": "Sure! Here's a Python function that returns the largest number in a list:\n\n```python\ndef find_largest_number(lst):\n    return max(lst)\n```\n\n### Explanation:\n- The `max()` function in Python returns the largest item in an iterable (like a list).\n- This function is concise and efficient.\n\n### Example usage:\n\n```python\nnumbers = [10, 25, 3, 44, 55]\nresult = find_largest_number(numbers)\nprint(result)  # Output: 55\n```\n\nLet me know if you want a version that handles edge cases (like empty lists or lists with only one element)!",
+      "adapter": "Here's a Python function that returns the largest number in a list:\n\n```python\ndef find_largest_number(lst):\n    return max(lst)\n```\n\n### Explanation:\n- The `max()` function in Python returns the largest item in an iterable, which is exactly what you want here.\n\n### Example usage:\n\n```python\nnumbers = [10, 25, 3, 42, 5]\nprint(find_largest_number(numbers))  # Output: 42\n```\n\nThis function works for any list of numbers, including empty lists. If the list is empty, `max()` will throw an error. You can add a check for that:\n\n```python\ndef find_largest_number(lst):\n    if not lst:\n        return None  # or raise an exception\n    return max(lst)\n```\n\nLet me know if you want it to handle empty lists gracefully!",
+      "same": false
+    },
+    {
+      "id": "p4-email",
+      "prompt": "Write a two-sentence email asking a colleague to move a meeting from Monday to Tuesday.",
+      "base": "Dear [Colleague's Name],  \n\nI’d like to ask if you could kindly move the meeting from Monday to Tuesday so we can ensure everyone has enough time to prepare.  \n\nThanks for your help—this would be greatly appreciated.",
+      "adapter": "Dear [Colleague's Name],  \n\nI’d like to ask if you could please move the meeting from Monday to Tuesday. I know that’s a small change, but I’d appreciate your help with the scheduling.  \n\nThanks for your time and support!",
+      "same": false
+    },
+    {
+      "id": "p5-explain",
+      "prompt": "Explain in two sentences what a Kubernetes Deployment is.",
+      "base": "A Kubernetes Deployment is a Kubernetes resource that defines a set of identical replicas of a application, ensuring that the specified number of pods are running at any given time. It manages the lifecycle of these replicas, including scaling, rolling updates, and rolling back changes.",
+      "adapter": "A Kubernetes Deployment is a type of Kubernetes resource that defines the desired state of a set of containers, including the number of replicas, their image, and their environment variables. It ensures that the specified number of pods are always running and updates them when changes are made.",
+      "same": false
+    },
+    {
+      "id": "p6-translate",
+      "prompt": "Translate into Spanish: The train leaves at nine in the morning.",
+      "base": "El tren sale a las nueve de la mañana.",
+      "adapter": "El tren sale a las nueve de la mañana.",
+      "same": true
+    }
+  ]
+}

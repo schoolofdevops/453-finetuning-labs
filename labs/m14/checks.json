@@ -1,0 +1,103 @@
+{
+  "checks": [
+    {
+      "id": "m14-kit-tests",
+      "describe": "The toolkit's own tests pass",
+      "run": "cd labs && uv run python -m unittest discover -s project/tests 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^OK$"
+      },
+      "hint": "Run: uv run python -m unittest discover -s project/tests and read the first failure."
+    },
+    {
+      "id": "m14-starter-pristine",
+      "describe": "The starter v2 config differs from the starter v1 config in more than the records setting, so the diff with --expect records exits 1",
+      "run": "cd labs && uv run ft train diff m14/starter/train-v1.json m14/starter/train-v2.json --expect records >/dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "^exit=1\\s*$"
+      },
+      "hint": "m14/starter/ was edited. Restore it from the repository; do your work in m14/work/train-v2.json."
+    },
+    {
+      "id": "m14-data",
+      "describe": "The unpacked train.jsonl, val.jsonl and added-config-wrong-command.jsonl match the checksums in the two manifests and hold 600, 80 and 60 lines",
+      "run": "cd labs && uv run python -c \"import json,hashlib; m={}; [m.update({f['name']:f for f in json.load(open(p))['files']}) for p in ('shared/datasets/v1/manifest.json','shared/datasets/v2/manifest.json')]; print(' '.join(str(hashlib.sha256(open('m14/work/data/'+n,'rb').read()).hexdigest()==m[n]['sha256'])+':'+str(sum(1 for _ in open('m14/work/data/'+n))) for n in ('train.jsonl','val.jsonl','added-config-wrong-command.jsonl')))\"",
+      "assert": {
+        "matches": "^True:600 True:80 True:60\\s*$"
+      },
+      "hint": "Delete m14/work/data and run: bash m14/setup.sh"
+    },
+    {
+      "id": "m14-train-v2-data",
+      "describe": "m14/work/data/train-v2.jsonl matches the checksum the v2 manifest records for the 660-record file, and ft data check on it with val.jsonl passes",
+      "run": "cd labs && v2=$(jq -r '.files[]|select(.name==\"train-v2.jsonl\")|.sha256' shared/datasets/v2/manifest.json); sha=$(shasum -a 256 m14/work/data/train-v2.jsonl 2>/dev/null | cut -d' ' -f1); [ \"$sha\" = \"$v2\" ] && echo same || echo different; uv run ft data check m14/work/data/train-v2.jsonl m14/work/data/val.jsonl >/dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "^same\\s+exit=0\\s*$"
+      },
+      "hint": "Make the file with: cat m14/work/data/train.jsonl m14/work/data/added-config-wrong-command.jsonl > m14/work/data/train-v2.jsonl (the 600 records first, then the 60). Then run: uv run ft data check m14/work/data/train-v2.jsonl m14/work/data/val.jsonl"
+    },
+    {
+      "id": "m14-one-change",
+      "describe": "m14/work/train-v2.json differs from m14/work/train-v1.json in the records setting only",
+      "run": "cd labs && uv run ft train diff m14/work/train-v1.json m14/work/train-v2.json --expect records >/dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "^exit=0\\s*$"
+      },
+      "hint": "Open m14/work/train-v2.json and set \"records\" to \"m14/work/data/train-v2.jsonl\". Change nothing else. Then run: uv run ft train diff m14/work/train-v1.json m14/work/train-v2.json --expect records"
+    },
+    {
+      "id": "m14-v2-run",
+      "describe": "A run manifest of kind train whose dataset checksum is the v2 one has at least one checkpoint, each with a number as val_loss; the evidence is measured or supplied",
+      "run": "cd labs && v2=$(jq -r '.files[]|select(.name==\"train-v2.jsonl\")|.sha256' shared/datasets/v2/manifest.json); jq -r --arg h \"$v2\" 'select(.kind==\"train\" and .dataset.sha256==$h) | [(.train.checkpoints|length>=1), (.train.checkpoints|all(.val_loss|type==\"number\")), .evidence] | @tsv' m14/work/runs/*.json 2>/dev/null | head -n 1",
+      "assert": {
+        "matches": "^true\\ttrue\\t(measured|supplied)\\s*$"
+      },
+      "hint": "Unzip the download from the notebook into m14/work (unzip -o ~/Downloads/m14-results.zip -d m14/work), or run: bash m14/supplied/use.sh"
+    },
+    {
+      "id": "m14-v2-scored",
+      "describe": "A score file of 80 records exists for a checkpoint of the v2 run (joined by the adapter checksum), and its score records carry expected_cause",
+      "run": "cd labs && v2=$(jq -r '.files[]|select(.name==\"train-v2.jsonl\")|.sha256' shared/datasets/v2/manifest.json); main=$(jq -r --arg h \"$v2\" 'select(.kind==\"train\" and .dataset.sha256==$h) | .train.checkpoints[].adapter_sha256' m14/work/runs/*.json 2>/dev/null | sort -u); for f in m14/work/scores/F1-val-*.json; do id=$(jq -r .run_id \"$f\" 2>/dev/null); sha=$(jq -r .model.adapter_sha256 m14/work/runs/$id.json 2>/dev/null); [ -n \"$sha\" ] && echo \"$main\" | grep -q \"^$sha$\" && echo \"$(jq -r .n \"$f\") $(head -n 1 \"${f%.json}.records.jsonl\" | jq -r 'has(\"expected_cause\")')\"; done | sort -u | head -n 1",
+      "assert": {
+        "matches": "^80 true\\s*$"
+      },
+      "hint": "Answer the 80 validation incidents with the v2 checkpoint (cell d1), download the results again, then score them: make eval M=m14 BUNDLES=shared/bundles/v1/val"
+    },
+    {
+      "id": "m14-change-log",
+      "describe": "m14/work/changes.json is a change-log/1 file that names the v1 and the v2 training runs and has no problem in ft check",
+      "run": "cd labs && v1=$(jq -r '.files[]|select(.name==\"train.jsonl\")|.sha256' shared/datasets/v1/manifest.json); v2=$(jq -r '.files[]|select(.name==\"train-v2.jsonl\")|.sha256' shared/datasets/v2/manifest.json); a=$(jq -r --arg h \"$v1\" 'select(.kind==\"train\" and .dataset.sha256==$h)|.run_id' m14/work/runs/*.json 2>/dev/null | head -n 1); b=$(jq -r --arg h \"$v2\" 'select(.kind==\"train\" and .dataset.sha256==$h)|.run_id' m14/work/runs/*.json 2>/dev/null | head -n 1); echo \"$(jq -r .schema m14/work/changes.json) $(jq -r --arg a \"$a\" --arg b \"$b\" '(.from_run==$a and .to_run==$b and $b!=\"\")' m14/work/changes.json) $(uv run ft check m14/work 2>&1 | grep -c 'changes.json')\"",
+      "assert": {
+        "matches": "^change-log/1 true 0\\s*$"
+      },
+      "hint": "Open m14/work/changes.json and fill it in: from_run is the v1 training run, to_run is the v2 training run (see: uv run ft train checkpoints m14/work --manifest). Then run: uv run ft check m14/work"
+    },
+    {
+      "id": "m14-candidate",
+      "describe": "m14/work/candidate.json is a release-candidate/1 file that names a scored checkpoint (no problem in ft check)",
+      "run": "cd labs && echo \"$(jq -r .schema m14/work/candidate.json) $(jq -r '(.step|type==\"number\") and (.adapter_sha256|length==64)' m14/work/candidate.json) $(uv run ft check m14/work 2>&1 | grep -c 'candidate.json')\"",
+      "assert": {
+        "matches": "^release-candidate/1 true 0\\s*$"
+      },
+      "hint": "Open m14/work/candidate.json and fill it in with the run, step and checksum printed by: uv run ft train checkpoints m14/work --manifest. The step must be one that has a score. Then run: uv run ft check m14/work"
+    },
+    {
+      "id": "m14-check-clean",
+      "describe": "ft check m14/work reports no invalid file",
+      "run": "cd labs && uv run ft check m14/work | tail -n 1",
+      "assert": {
+        "matches": "^checked \\d+ files?: 0 invalid\\s*$"
+      },
+      "hint": "Run: uv run ft check m14/work and read the first invalid line."
+    },
+    {
+      "id": "m14-supplied-marked",
+      "describe": "Every run manifest under m14/supplied/ has evidence supplied, and no file there is over 5 MB",
+      "run": "cd labs && jq -rs 'map(.evidence)|unique|join(\",\")' m14/supplied/*/runs/*.json; find m14/supplied -type f -size +5M | wc -l | tr -d ' '",
+      "assert": {
+        "matches": "^supplied\\s+0\\s*$"
+      },
+      "hint": "m14/supplied/ was edited. Restore it from the repository."
+    }
+  ]
+}

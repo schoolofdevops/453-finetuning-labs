@@ -1,0 +1,9 @@
+{
+  "schema": "release-candidate/1",
+  "run_id": "20261231T181556-cd7f",
+  "step": 660,
+  "adapter_sha256": "83c730a9162db81f58a8d6d0ed2be358324b29604ed40a04c1f247f650bb0953",
+  "compared_with": "20261230T045317-0e43",
+  "metrics": ["joint_accuracy", "valid_rate", "abstention_rate", "healthy_false_positive_rate"],
+  "reason": "v2 and v1 both score 56 of 60, and v2 is the only one whose 80 answers all pass the contract check; its known weakness is dependency.wrong-address, a cause with no training record, and that goes into the report as the next data fix."
+}

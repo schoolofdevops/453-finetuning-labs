@@ -11,14 +11,14 @@ def _family_count(doc, family):
     return None if entry is None else [round(entry["joint_accuracy"] * entry["n"]), entry["n"]]
 
 
-def families_table(docs):
-    """Rows are fault families; one column per score file (its system). Counts, not percentages: a family has few incidents."""
+def families_table(docs, labels=None):
+    """Rows are fault families; one column per score file (its system, or the label given for it). Counts, not percentages: a family has few incidents."""
     if not docs:
         raise KitError("no score file to show")
     families = sorted({f for d in docs for f in d.get("by_family", {})})
-    systems = [str(d.get("system", "?")) for d in docs]
+    systems = [str(d.get("system", "?")) for d in docs] if labels is None else list(labels)
     width = max([len("insufficient evidence, said so")] + [len(f) for f in families]) + 2
-    col = 10
+    col = 10 if labels is None else max(10, *(len(x) + 2 for x in systems))
 
     def row(label, cells):
         return label.ljust(width) + "".join(c.ljust(col) for c in cells).rstrip()

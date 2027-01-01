@@ -5,6 +5,7 @@ from pathlib import Path
 
 from . import KitError
 from .schema import load_schema, validate
+from .iterate import candidate_problems, change_log_problems, unfilled_problems
 from .trainread import pick_problems
 
 
@@ -29,6 +30,12 @@ def _problems(value, path=None):
         # A pick is read against the files beside it: an empty one is "not filled in yet", a full one must name a scored checkpoint.
         found = pick_problems(path, value)
         return found if found or not schema else validate(value, schema)
+    if value["schema"] in ("change-log/1", "release-candidate/1") and path is not None:
+        # Written by the learner: an empty starter is "not filled in yet"; a full one must agree with the run manifests beside it.
+        found = unfilled_problems(value) or (validate(value, schema) if schema else [])
+        if found:
+            return found
+        return change_log_problems(path, value) if value["schema"] == "change-log/1" else candidate_problems(path, value)
     return validate(value, schema) if schema else []
 
 

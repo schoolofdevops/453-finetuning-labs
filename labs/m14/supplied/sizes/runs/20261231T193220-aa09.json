@@ -1,0 +1,122 @@
+{
+  "schema": "run/1",
+  "run_id": "20261231T193220-aa09",
+  "kind": "train",
+  "module": "m14",
+  "evidence": "supplied",
+  "system": null,
+  "model": {
+    "key": "base",
+    "repo": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "adapter_sha256": "b5f7c0f86d0906a7d6fe5431636af739b0058951d3db137136824a1abe134c05",
+    "precision": "nf4",
+    "runtime": "transformers 5.24.1"
+  },
+  "dataset": {
+    "dataset": "train-25",
+    "split": "train",
+    "records": 165,
+    "sha256": "9ef2250c44e3101247b1569a7a8dec10b9d520ae954fdc4e3c9cadb0f0fcfe0c",
+    "validation": {
+      "dataset": "val",
+      "records": 80,
+      "sha256": "1ba92667bc175229c18774873a56d2f3aeb8f9ec0c3717760d1cdd0cdb43c266"
+    }
+  },
+  "prompt": {
+    "id": "contract-v1"
+  },
+  "decoding": null,
+  "limits": null,
+  "template": {
+    "source": "tokenizer",
+    "sha256": null
+  },
+  "retrieval": null,
+  "tools": [],
+  "device": {
+    "class": "cuda-gpu",
+    "name": "Tesla T4",
+    "memory_gb": 15.64
+  },
+  "timing": {
+    "wall_s": 926.1,
+    "per_answer_s": null,
+    "peak_memory_gb": 10.671
+  },
+  "config": {
+    "schema": "train-config/1",
+    "model": "base",
+    "load": "nf4",
+    "records": "m14/w25/data/train-25.jsonl",
+    "val_records": "m14/w25/data/val.jsonl",
+    "out": "m14/w25/adapter",
+    "adapter": {
+      "r": 16,
+      "alpha": 32,
+      "dropout": 0.0,
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ]
+    },
+    "epochs": 1,
+    "learning_rate": 0.0002,
+    "batch_size": 1,
+    "grad_accum": 1,
+    "max_seq_len": 6144,
+    "gradient_checkpointing": true,
+    "seed": 453,
+    "eval_every": 100
+  },
+  "train": {
+    "method": "lora",
+    "load": "nf4",
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.0,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "epochs": 1,
+    "learning_rate": 0.0002,
+    "batch_size": 1,
+    "grad_accum": 1,
+    "max_seq_len": 6144,
+    "steps": 165,
+    "updates": 165,
+    "checkpoints": [
+      {
+        "step": 100,
+        "path": "m14/w25/adapter/step-100",
+        "train_loss": 0.17958,
+        "val_loss": 0.09632,
+        "adapter_sha256": "1470068f70f072f2e2f4d5259a1e9938643ad81bb05e0038ad99b83bf6fda351"
+      },
+      {
+        "step": 165,
+        "path": "m14/w25/adapter/step-165",
+        "train_loss": 0.0115,
+        "val_loss": 0.08165,
+        "adapter_sha256": "b5f7c0f86d0906a7d6fe5431636af739b0058951d3db137136824a1abe134c05"
+      }
+    ],
+    "gradient_checkpointing": true,
+    "compute_dtype": "float16",
+    "trainable_parameters": 17432576,
+    "total_parameters": 1738007552,
+    "records": 165
+  }
+}

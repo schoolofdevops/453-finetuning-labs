@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "required": ["schema", "run_id", "adapter_sha256", "items"],
+  "properties": {
+    "schema": {"const": "adapter-prompts/1"},
+    "run_id": {"type": "string", "minLength": 1},
+    "adapter_sha256": {"type": "string", "minLength": 64},
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "prompt", "base", "adapter", "same"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "prompt": {"type": "string", "minLength": 1},
+          "base": {"type": "string"},
+          "adapter": {"type": "string"},
+          "same": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}

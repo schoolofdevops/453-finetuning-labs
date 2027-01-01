@@ -1,0 +1,157 @@
+{
+  "schema": "run/1",
+  "run_id": "20261231T193310-abfc",
+  "kind": "train",
+  "module": "m14",
+  "evidence": "supplied",
+  "system": null,
+  "model": {
+    "key": "base",
+    "repo": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "adapter_sha256": "e481d5063b987ce5adcc1339fd56fb9f4efead7649a91c953b7798fe55c3e015",
+    "precision": "nf4",
+    "runtime": "transformers 5.24.1"
+  },
+  "dataset": {
+    "dataset": "train-v2",
+    "split": "train",
+    "records": 660,
+    "sha256": "192889301f57329bca857f98f8820a55348ca98d522c0947eb71893f9f49bc51",
+    "validation": {
+      "dataset": "val",
+      "records": 80,
+      "sha256": "1ba92667bc175229c18774873a56d2f3aeb8f9ec0c3717760d1cdd0cdb43c266"
+    }
+  },
+  "prompt": {
+    "id": "contract-v1"
+  },
+  "decoding": null,
+  "limits": null,
+  "template": {
+    "source": "tokenizer",
+    "sha256": null
+  },
+  "retrieval": null,
+  "tools": [],
+  "device": {
+    "class": "cuda-gpu",
+    "name": "Tesla T4",
+    "memory_gb": 15.64
+  },
+  "timing": {
+    "wall_s": 3466.6,
+    "per_answer_s": null,
+    "peak_memory_gb": 10.895
+  },
+  "config": {
+    "schema": "train-config/1",
+    "model": "base",
+    "load": "nf4",
+    "records": "m14/wr32/data/train-v2.jsonl",
+    "val_records": "m14/wr32/data/val.jsonl",
+    "out": "m14/wr32/adapter",
+    "adapter": {
+      "r": 32,
+      "alpha": 32,
+      "dropout": 0.0,
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ]
+    },
+    "epochs": 1,
+    "learning_rate": 0.0002,
+    "batch_size": 1,
+    "grad_accum": 1,
+    "max_seq_len": 6144,
+    "gradient_checkpointing": true,
+    "seed": 453,
+    "eval_every": 100
+  },
+  "train": {
+    "method": "lora",
+    "load": "nf4",
+    "r": 32,
+    "alpha": 32,
+    "dropout": 0.0,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "epochs": 1,
+    "learning_rate": 0.0002,
+    "batch_size": 1,
+    "grad_accum": 1,
+    "max_seq_len": 6144,
+    "steps": 660,
+    "updates": 660,
+    "checkpoints": [
+      {
+        "step": 100,
+        "path": "m14/wr32/adapter/step-100",
+        "train_loss": 0.18571,
+        "val_loss": 0.06445,
+        "adapter_sha256": "421e8e8efb556480e295ea4448fea1bd66372f944158d03afd9274a34cc38862"
+      },
+      {
+        "step": 200,
+        "path": "m14/wr32/adapter/step-200",
+        "train_loss": 0.00565,
+        "val_loss": 0.07074,
+        "adapter_sha256": "e3d1a6848ad9065b353a06c0a770090a1da93ba0830367f654f898e3aa462c60"
+      },
+      {
+        "step": 300,
+        "path": "m14/wr32/adapter/step-300",
+        "train_loss": 0.00018,
+        "val_loss": 0.07784,
+        "adapter_sha256": "117c027c6bf346b7dbc52d3c9553cc2a726d1e1a3eeccac84ea95d4356dc788f"
+      },
+      {
+        "step": 400,
+        "path": "m14/wr32/adapter/step-400",
+        "train_loss": 0.00516,
+        "val_loss": 0.06282,
+        "adapter_sha256": "e26e0399f62d649c40757c874592227d6e8a60bcbe36e6b83c58601a41121317"
+      },
+      {
+        "step": 500,
+        "path": "m14/wr32/adapter/step-500",
+        "train_loss": 0.01251,
+        "val_loss": 0.06626,
+        "adapter_sha256": "2176b96fbd327b281c7eaa85011c23e30c31f9707ccd1fa7444e1c016bed1fd1"
+      },
+      {
+        "step": 600,
+        "path": "m14/wr32/adapter/step-600",
+        "train_loss": 0.0045,
+        "val_loss": 0.06143,
+        "adapter_sha256": "037032ef2079bbd69706ddb4d6983ec6ff148311bb73056aeed08951e9949fa7"
+      },
+      {
+        "step": 660,
+        "path": "m14/wr32/adapter/step-660",
+        "train_loss": 0.00005,
+        "val_loss": 0.06399,
+        "adapter_sha256": "e481d5063b987ce5adcc1339fd56fb9f4efead7649a91c953b7798fe55c3e015"
+      }
+    ],
+    "gradient_checkpointing": true,
+    "compute_dtype": "float16",
+    "trainable_parameters": 34865152,
+    "total_parameters": 1755440128,
+    "records": 660
+  }
+}

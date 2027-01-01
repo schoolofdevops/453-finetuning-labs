@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "required": ["schema", "record_id", "bundle_id"],
+  "properties": {
+    "schema": {"const": "score-record/1"},
+    "record_id": {"type": "string", "minLength": 1},
+    "bundle_id": {"type": "string", "minLength": 1},
+    "correct": {"type": ["boolean", "null"]},
+    "expected_cause": {"type": ["string", "null"]},
+    "predicted_cause": {"type": ["string", "null"]}
+  }
+}

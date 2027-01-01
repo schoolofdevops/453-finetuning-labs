@@ -1,0 +1,17 @@
+{
+  "schema": "change-log/1",
+  "from_run": "",
+  "to_run": "",
+  "bucket": {
+    "label": "",
+    "error_type": "",
+    "count": null
+  },
+  "changes": [
+    {
+      "what": "",
+      "why": ""
+    }
+  ],
+  "result": ""
+}

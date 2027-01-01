@@ -70,6 +70,25 @@ def read_predictions(path):
     return records
 
 
+def _given_cause(record):
+    """The cause_code of the answer exactly as the model gave it, or None.
+
+    The reply is read again here, because `output` is empty for an answer that failed the contract check and that is
+    the answer whose cause code is worth seeing. A cause code that is not text counts as none.
+    """
+    answer = None
+    raw = record.get("raw")
+    if isinstance(raw, str):
+        try:
+            answer = json.loads(raw)
+        except json.JSONDecodeError:
+            answer = None
+    if not isinstance(answer, dict):
+        answer = record.get("output")
+    code = answer.get("cause_code") if isinstance(answer, dict) else None
+    return code if isinstance(code, str) else None
+
+
 def _sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -122,6 +141,9 @@ def run(pred_path, *, task_dir, seed_dir, split=None, out_dir=None, impl=None, n
         missing = [f for f in scorer.FIELDS if f not in row]
         if missing:
             raise KitError(f"score_record() did not return: {', '.join(missing)}")
+        ref = reference["answer"]
+        row["expected_cause"] = ref.get("cause_code") if ref.get("verdict") == "diagnosed" else None
+        row["predicted_cause"] = _given_cause(record)
         rows.append(row)
         row["_record"] = {"schema": "score-record/1", "record_id": record["record_id"], "bundle_id": bundle_id}
 

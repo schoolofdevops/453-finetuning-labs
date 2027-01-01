@@ -18,7 +18,7 @@ from .core import criteria as criteria_mod, evaluate as evaluate_mod, records as
 from .core import predict as predict_mod, promptcheck as promptcheck_mod, report as report_mod
 from .core.schema import load_schema, validate
 from .core import retrieval as retrieval_mod, tools as tools_mod, gpu as gpu_mod
-from .core import train as train_mod, trainread as trainread_mod
+from .core import train as train_mod, trainread as trainread_mod, analysis as analysis_mod, adapterprompts as adapterprompts_mod
 from .core import dataset as dataset_mod, negatives as negatives_mod, sources as sources_mod, wording as wording_mod
 from .core.pins import cache_dir, labs_root
 
@@ -114,6 +114,15 @@ def build_parser():
     d.add_argument("--only", action="append", metavar="NAME", help="run only this check (%s); repeat for more" % ", ".join(DATA_CHECKS))
     d.add_argument("--impl", metavar="FILE", help="a Python file whose dedupe_key(record) replaces the kit's")
     d.add_argument("--json", action="store_true", help="print the result as one JSON object")
+    d = dsub.add_parser("count", help="count records by the reference answer's verdict and cause code, with a row for every cause code (also the ones with none)")
+    d.add_argument("files", nargs="*", metavar="records.jsonl", help="one or more JSONL record files; each gets its own table")
+    d = dsub.add_parser("sample", help="write a smaller file with the same mix of labels (stratified by verdict and cause code)",
+                        description="Per label, keeps round(F * count) records (half rounds up, at least 1), chosen with a shuffle seeded by --seed, "
+                                    "and writes them in the order of the input file. The same seed gives the same file.")
+    d.add_argument("file", metavar="records.jsonl")
+    d.add_argument("--fraction", required=True, metavar="F", help="the share to keep, above 0 and at most 1")
+    d.add_argument("--seed", type=int, metavar="N", help="default: the pinned seed")
+    d.add_argument("--out", required=True, metavar="FILE")
     d = dsub.add_parser("dedupe", help="keep the first record of each group of duplicates")
     d.add_argument("--in", dest="source", required=True, metavar="FILE")
     d.add_argument("--out", required=True, metavar="FILE")
@@ -205,8 +214,24 @@ def build_parser():
     rsub = p.add_subparsers(dest="report_command", metavar="ACTION")
     q = rsub.add_parser("families", help="the joint score by fault family, one column per score file")
     q.add_argument("scores", nargs="+", metavar="SCORES.json")
+    q.add_argument("--labels", metavar="a,b,c", help="column headings instead of the system names: one per score file, in the same order")
     q = rsub.add_parser("gap", help="each system's joint accuracy and its distance to the release criterion")
     q.add_argument("scores", nargs="+", metavar="SCORES.json")
+    q = rsub.add_parser("errors", help="the wrong answers of one score file, by expected label and error type",
+                        description="Each wrong record gets exactly one error type, the first that fits: invalid answer (the answer failed the "
+                                    "contract check); missed (a fault was expected, the answer said healthy or insufficient evidence); "
+                                    "wrong cause (the answer named a fault, with a cause that is not accepted); wrong component (the cause "
+                                    "is right, the component is not); false alarm (healthy or insufficient evidence was expected, the "
+                                    "answer named a fault); wrong verdict (healthy and insufficient evidence were mixed up). "
+                                    "Needs the cause codes that ft eval writes into the .records.jsonl file beside the score file.")
+    q.add_argument("score", metavar="SCORES.json")
+    q.add_argument("--json", action="store_true", help="print the result as one JSON object")
+    q = rsub.add_parser("changes", help="what changed between two score files of the same incidents: fixed, broken, still wrong",
+                        description="A record is right when its `correct` field is true, the same notion `ft report errors` uses. "
+                                    "Both files must cover the same incident ids. A broken record is information, not a failure.")
+    q.add_argument("before", metavar="BEFORE.json")
+    q.add_argument("after", metavar="AFTER.json")
+    q.add_argument("--json", action="store_true", help="print the result as one JSON object")
     q = rsub.add_parser("decision", help="check a written go or no-go decision against the score files")
     q.add_argument("decision", metavar="decision.json")
     q.add_argument("scores", nargs="+", metavar="SCORES.json")
@@ -224,6 +249,10 @@ def build_parser():
     t.add_argument("--work", required=True, metavar="DIR")
     t = trsub.add_parser("curve", help="training loss and validation loss at each validation pass, from one or more train logs")
     t.add_argument("logs", nargs="*", metavar="FILE", help="train logs, for example m13/work/train-logs/*.jsonl")
+    t = trsub.add_parser("diff", help="the settings that differ between two train configs (change one thing per experiment)")
+    t.add_argument("config_a", metavar="configA.json")
+    t.add_argument("config_b", metavar="configB.json")
+    t.add_argument("--expect", metavar="key[,key...]", help="exit 1 unless exactly these keys differ (out is always left out), for example adapter.r")
     t = trsub.add_parser("checkpoints", help="each checkpoint of a run with its losses and, once scored, its validation score")
     t.add_argument("work", metavar="DIR", help="the work folder that holds runs/ and scores/")
     t.add_argument("--manifest", action="store_true", help="also print the run manifest's path, model revision, dataset hashes, time and peak memory")
@@ -235,6 +264,10 @@ def build_parser():
     a.add_argument("--bundle", required=True, metavar="ID")
     a.add_argument("--bundles", action="append", metavar="DIR", help="an extra folder of incident bundles")
     a.add_argument("--out", required=True, metavar="WORK", help="the work folder; the result is written to <WORK>/report/adapter-check.json")
+    a = asub.add_parser("prompts", help="answer everyday prompts with the adapter off and on, and keep both answers (judges nothing)")
+    a.add_argument("--adapter", required=True, metavar="DIR")
+    a.add_argument("--prompts", required=True, metavar="FILE", help='a JSONL file of {"id": ..., "prompt": ...} lines')
+    a.add_argument("--out", required=True, metavar="DIR", help="the work folder; the result is written to <DIR>/report/adapter-prompts-<run id>.json")
 
     p = sub.add_parser("gpu", help="GPU session: estimate, check, load the model, ask once, compare the estimate with the measurement")
     gsub = p.add_subparsers(dest="gpu_command", metavar="ACTION")
@@ -561,7 +594,7 @@ def _plural(n, word):
     return f"{n} {word if n == 1 else word + 's'}"
 
 
-DATA_CHECKS = ["records", "support", "duplicates", "split", "teaching"]
+DATA_CHECKS = ["records", "support", "duplicates", "split", "one-split", "teaching"]
 
 
 def _read_records(paths, strict):
@@ -681,6 +714,35 @@ def cmd_data_check(args):
             out.append(f"split: no {label} is in more than one split")
         total += len(found)
         result["split"] = {"leaking": {g: {s: ids for s, ids in sp.items()} for g, sp in found.items()}}
+    if "one-split" in names:
+        mixed, per_file = [], []
+        for path in args.files:
+            found = {}
+            for record in _read_records([path], strict=False)[0]:
+                if isinstance(record.get("split"), str):
+                    found.setdefault(record["split"], []).append(str(record.get("record_id")))
+            minority = None
+            if len(found) > 1:
+                minority = min(found, key=lambda name: (len(found[name]), name == "train", name))
+                mixed.append(path)
+            per_file.append({"file": path, "splits": {name: len(ids) for name, ids in found.items()}, "mixed": minority is not None,
+                             "minority": minority, "record_ids": found[minority][:5] if minority else [],
+                             "more": max(0, len(found[minority]) - 5) if minority else 0})
+        details = []
+        for item in per_file:
+            if not item["mixed"]:
+                continue
+            counts = ", ".join(f"{name} {n}" for name, n in item["splits"].items())
+            more = f" and {item['more']} more" if item["more"] else ""
+            details.append(f"  {item['file']}: {counts}. First records of {item['minority']}: {', '.join(item['record_ids'])}{more}. "
+                           "Validation or test records must never be trained on")
+        if mixed:
+            out.append(f"one split per file: {_plural(len(mixed), 'file')} {'holds' if len(mixed) == 1 else 'hold'} records of more than one split")
+            out += details
+        else:
+            out.append("one split per file: no file holds more than one split")
+        total += len(mixed)
+        result["one_split"] = {"mixed": len(mixed), "files": per_file}
     if "teaching" in names:
         lines = dataset_mod.teaching_lines(seed)
         found = dataset_mod.teaching_leaks(records, lines) if lines else {}
@@ -699,6 +761,47 @@ def cmd_data_check(args):
     print("\n".join(out))
     print(_plural(total, "problem") if total else ("all checks passed" if names == DATA_CHECKS else "no problems found"))
     return 1 if total else 0
+
+
+def cmd_data_count(args):
+    if not args.files:
+        raise KitError("say which files to count: uv run ft data count FILE [FILE ...]")
+    codes = analysis_mod.cause_codes()
+    docs = []
+    for path in args.files:
+        records, _ = _read_records([path], strict=True)
+        docs.append((path, analysis_mod.count_labels(records, codes)))
+    for number, (path, doc) in enumerate(docs):
+        if number:
+            print()
+        print("\n".join(analysis_mod.count_lines(path, doc)))
+    return 0
+
+
+def cmd_data_sample(args):
+    try:
+        fraction = float(args.fraction)
+    except ValueError:
+        raise KitError(f"--fraction must be a number above 0 and at most 1, not {args.fraction!r}") from None
+    if not 0 < fraction <= 1:
+        raise KitError(f"--fraction must be above 0 and at most 1, not {args.fraction}. For half of the records use --fraction 0.5")
+    if Path(args.out).resolve() == Path(args.file).resolve():
+        raise KitError(f"--out is the input file {args.file}. Write the sample to a new file")
+    records, _ = _read_records([args.file], strict=True)
+    if not records:
+        raise KitError(f"{args.file} has no records")
+    seed = pins_mod.load_pins()["seed"] if args.seed is None else args.seed
+    kept, table = analysis_mod.sample_records(records, fraction, seed)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("".join(records_mod.to_line(r) + "\n" for r in kept), encoding="utf-8")
+    width = max(len(label) for label in table)
+    print(f"{'label'.ljust(width)}  {'before':>6}  {'after':>5}")
+    for label, (before, after) in table.items():
+        print(f"{label.ljust(width)}  {before:>6}  {after:>5}")
+    print(f"{len(records)} -> {len(kept)} records (fraction {fraction:g}, seed {seed})")
+    print(f"wrote {out}")
+    return 0
 
 
 def cmd_data_dedupe(args):
@@ -966,7 +1069,7 @@ def dataset_mod_validate(doc):
 
 
 def cmd_data(args):
-    handlers = {"check": cmd_data_check, "dedupe": cmd_data_dedupe, "split": cmd_data_split, "snapshot": cmd_data_snapshot, "negative": cmd_data_negative,
+    handlers = {"check": cmd_data_check, "count": cmd_data_count, "sample": cmd_data_sample, "dedupe": cmd_data_dedupe, "split": cmd_data_split, "snapshot": cmd_data_snapshot, "negative": cmd_data_negative,
                 "sources": cmd_data_sources, "card": cmd_data_card, "lengths": cmd_data_lengths, "reword": cmd_data_reword,
                 "reword-check": cmd_data_reword_check}
     if args.data_command in handlers:
@@ -1248,7 +1351,23 @@ def _joint_criterion():
 
 def cmd_report(args):
     if args.report_command == "families":
-        print(report_mod.families_table(_load_scores(args.scores)))
+        labels = None
+        if args.labels is not None:
+            labels = [x.strip() for x in args.labels.split(",")]
+            if len(labels) != len(args.scores):
+                raise KitError(f"--labels gives {len(labels)} {'name' if len(labels) == 1 else 'names'} for {len(args.scores)} score "
+                               f"{'file' if len(args.scores) == 1 else 'files'}. Give one name per score file, separated by commas")
+            if not all(labels):
+                raise KitError("--labels has an empty name. Give one non-empty name per score file, separated by commas")
+        print(report_mod.families_table(_load_scores(args.scores), labels))
+        return 0
+    if args.report_command == "errors":
+        doc = analysis_mod.errors_report(args.score)
+        print(json.dumps(doc, indent=2) if args.json else "\n".join(analysis_mod.errors_lines(doc)))
+        return 0
+    if args.report_command == "changes":
+        doc = analysis_mod.changes_report(args.before, args.after)
+        print(json.dumps(doc, indent=2) if args.json else "\n".join(analysis_mod.changes_lines(doc)))
         return 0
     if args.report_command == "gap":
         print(report_mod.gap_table(_load_scores(args.scores), _joint_criterion()))
@@ -1266,7 +1385,7 @@ def cmd_report(args):
             print(problem)
         print("decision matches the scores" if not problems else f"{len(problems)} problem(s) in {args.decision}")
         return 1 if problems else 0
-    print("usage: ft report families|gap|decision ...", file=sys.stderr)
+    print("usage: ft report families|gap|errors|changes|decision ...", file=sys.stderr)
     return 2
 
 
@@ -1576,6 +1695,11 @@ def cmd_train(args):
     if args.train_command == "curve":
         print("\n".join(trainread_mod.curve_report(args.logs)))
         return 0
+    if args.train_command == "diff":
+        expect = None if args.expect is None else [e.strip() for e in args.expect.split(",")]
+        lines, code = analysis_mod.diff_lines(analysis_mod.read_train_config(args.config_a), analysis_mod.read_train_config(args.config_b), expect)
+        print("\n".join(lines))
+        return code
     if args.train_command == "checkpoints":
         for table in trainread_mod.checkpoint_tables(args.work):
             if args.manifest:
@@ -1605,9 +1729,20 @@ def cmd_train(args):
     return 0
 
 
+def cmd_adapter_prompts(args):
+    from datetime import datetime, timezone
+    backend = gpu_mod.get_backend()
+    _need_cuda(backend, "answering prompts with an adapter")
+    doc, path = adapterprompts_mod.run(backend, pins_mod.load_pins(), args.adapter, args.prompts, args.out, datetime.now(timezone.utc))
+    print("\n".join(adapterprompts_mod.lines(doc, path)))
+    return 0
+
+
 def cmd_adapter(args):
+    if args.adapter_command == "prompts":
+        return cmd_adapter_prompts(args)
     if args.adapter_command != "check":
-        print("usage: ft adapter check --adapter DIR --bundle ID --out WORK", file=sys.stderr)
+        print("usage: ft adapter check|prompts ...", file=sys.stderr)
         return 2
     backend = gpu_mod.get_backend()
     _need_cuda(backend, "checking an adapter")

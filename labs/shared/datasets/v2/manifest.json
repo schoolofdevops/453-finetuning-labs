@@ -1,0 +1,22 @@
+{
+  "dataset": "v2",
+  "task": "k8s-rca",
+  "files": [
+    {
+      "name": "added-config-wrong-command.jsonl",
+      "records": 60,
+      "sha256": "b47e0a1df160f2112d793a2e83bb4036ebadd7ddaa36b9a85c9746a2622dd68e",
+      "bytes": 733027,
+      "packed_as": "added-config-wrong-command.jsonl.gz",
+      "packed_bytes": 38734
+    },
+    {
+      "name": "train-v2.jsonl",
+      "records": 660,
+      "sha256": "192889301f57329bca857f98f8820a55348ca98d522c0947eb71893f9f49bc51",
+      "bytes": 7387288,
+      "made_by": "cat m14/work/data/train.jsonl m14/work/data/added-config-wrong-command.jsonl > m14/work/data/train-v2.jsonl"
+    }
+  ],
+  "note": "The references in these records are mechanical drafts built from the recorded incidents, not hand-checked answers. The 600 records of dataset v1 (train.jsonl) come first, then the 60 added records. You make train-v2.jsonl yourself with the command in made_by, then check it against the sha256 here."
+}
